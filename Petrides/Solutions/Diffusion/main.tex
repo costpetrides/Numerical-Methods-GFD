@@ -5441,7 +5441,7 @@ N = Nx-2;
 e = ones(N,1);
 A = spdiags( ...
     [r*e, (1-2*r)*e, r*e], ...
-    -1:1, N, N);
+    [-1,0,1], N, N);
 \end{verbatim}
 \end{minipage}
 
@@ -5642,7 +5642,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{e = ones(N,1);}
 \codeline{A = spdiags( ...}
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
-\codeline[1]{-1:1,N,N);}
+\codeline[1]{[-1,0,1],N,N);}
 \codeline{}
 \codeline{b = zeros(N,1);}
 \codeline{b(1) = r*20;}
@@ -5896,7 +5896,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{e = ones(N,1);}
 \codeline{A = spdiags( ...}
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
-\codeline[1]{-1:1,N,N);}
+\codeline[1]{[-1,0,1],N,N);}
 \codeline{}
 \codeline{b = zeros(N,1);}
 \codeline{}
