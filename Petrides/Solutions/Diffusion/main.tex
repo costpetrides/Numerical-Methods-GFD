@@ -6620,6 +6620,234 @@ A\in\mathbb{R}^{11\times11},
 
 \end{examplebox}
 
+\newpage
+
+\subsubsection{Ασκήσεις}
+
+\noindent
+Σε όλες τις ασκήσεις να χρησιμοποιηθεί
+η μέθοδος FTCS σε μορφή πινάκων.
+Να ελεγχθεί η συνθήκη ευστάθειας και
+να προσδιοριστούν ο πίνακας $A$ και,
+όπου απαιτείται, το διάνυσμα $\mathbf{b}^j$,
+καθώς και οι διαστάσεις τους.
+
+\vspace{2em}
+\noindent
+\textbf{1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+30x+20\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=10,\qquad u(L,t)=40.
+\]
+
+\noindent
+Να υπολογιστεί το διάνυσμα της λύσης
+στη χρονική στιγμή $t=T$.
+
+\vspace{2em}
+\noindent
+\textbf{2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+30x+15\sin(2\pi x)
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Dirichlet:
+
+\[
+u(0,t)=20+5\sin(10\pi t),
+\qquad
+u(L,t)=50+40t.
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.35,0.1)$.
+
+\newpage
+
+\noindent
+\textbf{3.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=30+20\cos(\pi x)
+\]
+
+\noindent
+και ομογενείς οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Να υπολογιστεί η κατανομή της θερμοκρασίας
+στη χρονική στιγμή $t=T$.
+
+\vspace{2em}
+\noindent
+\textbf{4.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+4x-\frac{3}{2}x^2
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)
+=4+2\sin(5\pi t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=1-3t.
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
+
+\newpage
+
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS.
+Στο δεξί άκρο να χρησιμοποιηθεί
+Centered Difference.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+5x+10\sin\left(\frac{\pi x}{2}\right)
+\]
+
+\noindent
+και μεικτές οριακές συνθήκες
+Dirichlet και Neumann:
+
+\[
+u(0,t)=10+20t,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=5+2t.
+\]
+
+\noindent
+Να προσδιοριστεί η θερμοκρασία στο δεξί
+άκρο στη χρονική στιγμή $t=T$.
+
+\vspace{2em}
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+20x-20x^2
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-u(L,t).
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
+
 \end{document}
 
 
