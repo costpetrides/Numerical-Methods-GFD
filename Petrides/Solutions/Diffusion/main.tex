@@ -1,0 +1,6727 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[greek,english]{babel}
+\usepackage{alphabeta}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepackage[most]{tcolorbox}
+
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{
+    shapes.geometric,
+    arrows.meta,
+    positioning
+}
+
+% Πλαίσιο κώδικα
+\newtcolorbox{codebox}{
+    colback=gray!5,
+    colframe=gray!35,
+    boxrule=0.4pt,
+    arc=0mm,
+    left=2mm,
+    right=2mm,
+    top=1mm,
+    bottom=1mm
+}
+
+
+
+
+% Πλαίσιο παραδειγμάτων και ασκήσεων
+\newtcolorbox{examplebox}{
+    colback=gray!2,
+    colframe=gray!45,
+    boxrule=0.5pt,
+    arc=3mm,
+    breakable
+}
+
+
+% Εμφάνιση κώδικα με υποστήριξη indentation
+\newcommand{\codeline}[2][0]{%
+    \noindent\hspace*{#1em}%
+    {\small\texttt{\detokenize{#2}}}\par
+}
+
+\begin{document}
+
+
+
+
+\begin{center}
+\large{\textbf{Αριθμητικές Μέθοδοι – Εφαρμογές στα Γεωφυσικά Ρευστά } \\
+\textbf{Σημειώσεις - Πετρίδης Κωνσταντίνος}}
+\end{center}
+
+\renewcommand{\contentsname}{Περιεχόμενα}
+\hrule 
+\tableofcontents
+\setcounter{page}{1}
+
+
+\newpage
+
+
+\section{Εξίσωση Διάχυσης FTCS}
+
+\noindent
+Η διάχυση είναι η φυσική διαδικασία κατά την οποία
+μια ποσότητα, όπως η θερμότητα ή η συγκέντρωση
+μιας ουσίας, μεταφέρεται από περιοχές υψηλότερων
+προς περιοχές χαμηλότερων τιμών, εξομαλύνοντας
+σταδιακά τις χωρικές διαφορές. Η μονοδιάστατη εξίσωση διάχυσης, για σταθερό συντελεστή διάχυσης, γράφεται:
+
+\[
+\frac{\partial u}{\partial t}
+=
+D\frac{\partial^2 u}{\partial x^2}
+\]
+
+\vspace{1em}
+\noindent
+όπου $D>0$ ο συντελεστής διάχυσης με μονάδες $\mathrm{m^2/s}$. Για απλότητα θα θεωρήσουμε D=1 καθ όλη την διάρκεια της μελέτης μας.  Προφανώς χρειαζόμαστε αρχικές και οριακές συνθήκες για να προσδιοριστεί η λύση $u(x,t)$.
+
+
+\begin{center}
+\begin{tikzpicture}[x=1.2cm,y=1.0cm]
+
+% Γραμμές πλέγματος (χώρος)
+\foreach \i in {0,...,4}{
+    \draw[gray!55] (0,-\i) -- (3,-\i);
+}
+
+% Στήλες πλέγματος (χρόνος)
+\foreach \j in {0,...,3}{
+    \draw[gray!55] (\j,0) -- (\j,-4);
+}
+
+% Σημεία πλέγματος
+\foreach \i in {0,...,4}{
+    \foreach \j in {0,...,3}{
+        \filldraw[black] (\j,-\i) circle (2pt);
+    }
+}
+
+% Άξονας χρόνου (οριζόντιος)
+\draw[-{Stealth[length=2.5mm]},thick]
+(-0.3,0.5) -- (3.7,0.5)
+node[right] {$t$};
+
+% Άξονας χώρου (κατακόρυφος)
+\draw[-{Stealth[length=2.5mm]},thick]
+(-0.6,0.3) -- (-0.6,-4.7)
+node[below] {$x$};
+
+% Χρονικοί δείκτες
+\foreach \j in {0,...,3}{
+    \node[above=5pt] at (\j,0.5) {$t_{\j}$};
+}
+
+% Χωρικοί δείκτες
+\foreach \i in {0,...,4}{
+    \node[left=7pt] at (-0.6,-\i) {$x_{\i}$};
+}
+
+% Επιλεγμένο σημείο u_{3,2}
+\filldraw[black] (2,-3) circle (4pt);
+
+\node[anchor=west] at (2.2,-3.3)
+{$u_{3,2}$};
+
+% Χρονικό βήμα
+\draw[<->] (0,-4.45) -- (1,-4.45)
+node[midway,below] {$k$};
+
+% Χωρικό βήμα
+\draw[<->] (3.4,-1) -- (3.4,-2)
+node[midway,right] {$h$};
+
+\end{tikzpicture}
+\end{center}
+
+
+
+\subsection{Μέθοδος FTCS 1D}
+
+\noindent
+Η μέθοδος FTCS (Forward Time -- Centered Space) είναι μια ρητή μέθοδος πεπερασμένων
+διαφορών για την αριθμητική επίλυση της εξίσωσης
+διάχυσης. Χρησιμοποιεί προωθημένη διαφορά ως προς
+τον χρόνο και κεντρική διαφορά ως προς τον χώρο.
+
+\vspace{1em}
+\noindent
+Ξεκινάμε από τη μονοδιάστατη εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\kappa\frac{\partial^2 u}{\partial x^2}
+\]
+
+\vspace{1em}
+\noindent
+Προσεγγίζουμε τις παραγώγους με πεπερασμένες
+διαφορές:
+
+\[
+\frac{\partial u}{\partial t}
+\approx
+\frac{u_i^{j+1}-u_i^j}{k} \qquad \longrightarrow \quad \text{forward}
+\]
+
+\[
+\frac{\partial^2 u}{\partial x^2}
+\approx
+\frac{u_{i-1}^j-2u_i^j+u_{i+1}^j}{h^2} \qquad \longrightarrow \quad \text{centered}
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στην εξίσωση διάχυσης:
+\vspace{1em}
+
+\[
+\frac{u_i^{j+1}-u_i^j}{k}
+= D
+\frac{u_{i-1}^j-2u_i^j+u_{i+1}^j}{h^2}
+\]
+
+\newpage
+\noindent
+Λύνοντας ως προς $u_i^{j+1}$, προκύπτει:
+
+\begin{equation}
+\boxed{
+u_i^{j+1}
+=
+u_i^j+
+r\left(
+u_{i-1}^j-2u_i^j+u_{i+1}^j
+\right)
+}
+\end{equation}
+
+\noindent
+όπου:
+
+\[
+r=\frac{Dk}{h^2}
+\]
+
+\vspace{1em}
+\noindent
+Η μέθοδος υπολογίζει τη λύση στο επόμενο χρονικό
+βήμα χρησιμοποιώντας αποκλειστικά γνωστές
+τιμές από το προηγούμενο χρονικό βήμα.
+
+
+\vspace{2em}
+\subsubsection{Ευστάθεια της Μεθόδου FTCS}
+
+Η ευστάθεια μιας αριθμητικής μεθόδου αφορά
+τη συμπεριφορά των αριθμητικών διαταραχών
+κατά τη χρονική εξέλιξη. Μια ευσταθής μέθοδος
+δεν επιτρέπει την ανεξέλεγκτη ενίσχυσή τους. Για να κατανοήσουμε τη φυσική σημασία της
+ευστάθειας, μπορούμε να θεωρήσουμε το $u$
+ως θερμοκρασία. Η διάχυση τείνει να
+εξομαλύνει τις διαφορές θερμοκρασίας
+μεταξύ γειτονικών σημείων. Επομένως, θέλουμε η αριθμητική μέθοδος
+να μην δημιουργεί τεχνητά νέα μέγιστα ή
+ελάχιστα θερμοκρασίας, τα οποία μπορεί
+να οδηγήσουν σε μη φυσικές αριθμητικές
+ταλαντώσεις.
+
+\vspace{1em}
+\noindent
+Για τη μονοδιάστατη εξίσωση διάχυσης,
+η μέθοδος FTCS γράφεται:
+
+\[
+u_i^{j+1}
+=u_i^j+r(u_{i+1}^j-2u_i^j+u_{i-1}^j),
+\qquad
+r=\frac{D k}{h^2}.
+\]
+
+\vspace{1em}
+\noindent
+Αναδιατάσσοντας:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j
+\]
+
+\noindent
+Για να αποτελεί η νέα θερμοκρασία
+σταθμισμένο μέσο των τριών προηγούμενων
+θερμοκρασιών, απαιτούμε οι συντελεστές
+να είναι μη αρνητικοί και το άθροισμά
+τους να ισούται με $1$.
+
+
+\[
+r+(1-2r)+r=1.
+\]
+
+\noindent
+Επομένως, απαιτούμε:
+
+\[
+r\geq0,
+\qquad
+1-2r\geq0 \quad\Rightarrow\quad
+r\leq\frac12
+\]
+
+\noindent
+Καταλήγουμε στη συνθήκη ευστάθειας:
+
+
+\begin{equation}
+\boxed{
+r=\frac{Dk}{h^2}\leq\frac{1}{2}
+}
+\end{equation}
+
+
+\vspace{1em}
+\noindent
+Όταν ικανοποιείται η παραπάνω συνθήκη,
+η νέα θερμοκρασία παραμένει μεταξύ της
+ελάχιστης και της μέγιστης από τις τρεις
+προηγούμενες θερμοκρασίες:
+
+\[
+\min\{u_{i-1}^j,u_i^j,u_{i+1}^j\}
+\leq u_i^{j+1}
+\leq
+\max\{u_{i-1}^j,u_i^j,u_{i+1}^j\}.
+\]
+
+\vspace{1em}
+\noindent
+Έτσι, αποτρέπεται η δημιουργία νέων
+ακραίων τιμών και εξασφαλίζεται ότι
+οι αριθμητικές διαταραχές δεν ενισχύονται,
+για σταθερές συνοριακές τιμές ή
+περιοδικές συνοριακές συνθήκες.
+
+
+\newpage
+
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 8.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1, \quad 0\leq t\leq0.1
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=
+\begin{cases}
+2x, & 0\leq x\leq0.5,\\
+2(1-x), & 0.5<x\leq1
+\end{cases}
+\]
+
+\noindent
+και οριακές συνθήκες:
+
+\[
+u(0,t)=u(1,t)=0.
+\]
+
+\noindent
+ Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS για $h=0.1$
+και $k=0.001$.
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\[
+r=\frac{k}{h^2}
+=\frac{0.001}{0.1^2}=0.1\leq0.5
+\]
+
+\[
+u_i^{j+1}
+=u_i^j+r(u_{i-1}^j-2u_i^j+u_{i+1}^j)
+\]
+
+\noindent
+Από τον τύπο FTCS προκύπτει:
+
+\[
+L_s=R_s=1,\qquad L_t=0,\quad R_t=1.
+\]
+\[
+\text{Python:}\quad i=np.arange(L,N-R)  \qquad
+\text{MATLAB:}\quad i=L+1:N-R 
+\]
+
+\vspace{1em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{}
+\codeline{u[x <= 0.5,0] = 2*x[x <= 0.5]}
+\codeline{u[x > 0.5,0] = 2*(1-x[x > 0.5])}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = u[i,j] + r*(}
+\codeline[2]{u[i-1,j] - 2*u[i,j] + u[i+1,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{}
+\codeline{u(x <= 0.5,1) = 2*x(x <= 0.5);}
+\codeline{u(x > 0.5,1) = 2*(1-x(x > 0.5));}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = u(i,j) + r*( ...}
+\codeline[2]{u(i-1,j) - 2*u(i,j) + u(i+1,j));}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+
+
+
+\newpage
+
+
+
+
+\subsubsection{Οριακές Συνθήκες Neumann 1D}
+
+\noindent
+Οι οριακές συνθήκες Neumann καθορίζουν
+τη χωρική παράγωγο της λύσης στα άκρα,
+αντί για την ίδια την τιμή της. Για παράδειγμα, σε μια θερμικά μονωμένη
+ράβδο έχουμε:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Για να εφαρμόσουμε τις συνθήκες αυτές,
+προσεγγίζουμε τη χωρική παράγωγο
+με πεπερασμένες διαφορές.
+
+\vspace{1em}
+
+
+
+
+
+
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    every node/.style={font=\small}
+]
+
+% Υπολογιστικό πεδίο
+\fill[blue!6] (0,-0.18) rectangle (11.2,0.18);
+
+% Πραγματική ράβδος
+\draw[thick] (0,0) -- (11.2,0);
+
+% Εικονικές προεκτάσεις
+\draw[gray,thick,dashed] (-1.6,0) -- (0,0);
+\draw[gray,thick,dashed,->] (11.2,0) -- (13.5,0)
+node[right] {$x$};
+
+% Όρια
+\draw[blue!70,dashed,thick]
+(0,-0.4) -- (0,0.8);
+
+\draw[blue!70,dashed,thick]
+(11.2,-0.4) -- (11.2,0.8);
+
+% Πραγματικά σημεία
+\foreach \x in {1.6,3.2,9.6}{
+    \fill[black] (\x,0) circle (2.5pt);
+}
+
+% Οριακά σημεία
+\fill[blue!75!black] (0,0) circle (3pt);
+\fill[blue!75!black] (11.2,0) circle (3pt);
+
+% Εικονικά σημεία
+\fill[red!75!black] (-1.6,0) circle (3pt);
+\fill[red!75!black] (12.8,0) circle (3pt);
+
+% Αποσιωπητικά
+\node[fill=blue!6] at (6.4,0) {$\cdots$};
+
+% Τιμές λύσης
+\node[above=9pt] at (-1.6,0) {$u_{-1}^j$};
+\node[above=9pt] at (0,0) {$u_0^j$};
+\node[above=9pt] at (1.6,0) {$u_1^j$};
+\node[above=9pt] at (3.2,0) {$u_2^j$};
+
+\node[above=9pt] at (9.6,0) {$u_{N_x-2}^j$};
+\node[above=9pt] at (11.2,0) {$u_{N_x-1}^j$};
+\node[above=9pt] at (12.8,0) {$u_{N_x}^j$};
+
+% Χωρικές συντεταγμένες
+\node[below=8pt] at (-1.6,0) {$x_{-1}$};
+\node[below=8pt] at (0,0) {$x_0=0$};
+\node[below=8pt] at (1.6,0) {$x_1$};
+\node[below=8pt] at (3.2,0) {$x_2$};
+
+\node[below=8pt] at (9.6,0) {$x_{N_x-2}$};
+\node[below=8pt] at (11.2,0) {$x_{N_x-1}=L$};
+\node[below=8pt] at (12.8,0) {$x_{N_x}$};
+
+% Χωρικά βήματα
+\draw[<->] (-1.6,-0.85) -- (0,-0.85)
+node[midway,below] {$h$};
+
+\draw[<->] (0,-0.85) -- (1.6,-0.85)
+node[midway,below] {$h$};
+
+\draw[<->] (9.6,-0.85) -- (11.2,-0.85)
+node[midway,below] {$h$};
+
+\draw[<->] (11.2,-0.85) -- (12.8,-0.85)
+node[midway,below] {$h$};
+
+% Επεξηγηματικές ετικέτες
+\node[red!75!black] at (-1.6,1.45) {Ghost};
+\node[blue!75!black] at (0,1.45) {Όριο};
+
+\node[blue!75!black] at (11.2,1.45) {Όριο};
+\node[red!75!black] at (12.8,1.45) {Ghost};
+
+% Τίτλος πραγματικού πεδίου
+\node at (6.4,1.45)
+{\small Υπολογιστικό πεδίο $[0,L]$};
+
+\end{tikzpicture}
+\end{center}
+
+
+
+
+
+
+
+
+
+
+
+
+\vspace{1em}
+\noindent
+\textbf{Forward και Backward Difference}
+
+\medskip
+\noindent
+Στο αριστερό άκρο χρησιμοποιούμε Forward
+Difference και στο δεξί Backward Difference:
+
+\[
+\begin{aligned}
+\text{Αριστερά:}\quad&
+\frac{u_1^j-u_0^j}{h}=0
+\Rightarrow u_0^j=u_1^j
+\\[8pt]
+\text{Δεξιά:}\quad&
+\frac{u_{N_x-1}^j-u_{N_x-2}^j}{h}=0
+\Rightarrow u_{N_x-1}^j=u_{N_x-2}^j.
+\end{aligned}
+\]
+
+\noindent
+Οι προσεγγίσεις είναι πρώτης τάξης ακρίβειας
+και δεν απαιτούν εικονικά σημεία.
+
+\vspace{2em}
+\noindent
+\textbf{Centered Difference}
+
+\medskip
+\noindent
+Για προσέγγιση δεύτερης τάξης της
+οριακής παραγώγου χρησιμοποιούμε Centered
+Difference. Επειδή στα άκρα λείπει ένα
+γειτονικό σημείο, εισάγουμε εικονικά
+σημεία (ghost points) εκτός του πλέγματος. Στα εσωτερικά σημεία εφαρμόζουμε
+τον γνωστό τύπο FTCS:
+
+\[
+u_i^{j+1}
+=u_i^j+r(u_{i-1}^j-2u_i^j+u_{i+1}^j).
+\]
+
+\vspace{1.5em}
+\noindent
+\textbf{\small 1.  Αριστερό άκρο ($i=0$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t_j)
+\approx
+\frac{u_1^j-\textcolor{red}{u_{-1}^j}}{2h}=0.
+\]
+
+\vspace{1.5em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+u_1^j-\textcolor{red}{u_{-1}^j}=0
+\quad\Longrightarrow\quad
+\textcolor{red}{u_{-1}^j}=u_1^j.
+\]
+
+\newpage
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $i=0$:
+
+\[
+\begin{aligned}
+u_0^{j+1}
+&=u_0^j+r(\textcolor{red}{u_{-1}^j}-2u_0^j+u_1^j) =u_0^j+r(u_1^j-2u_0^j+u_1^j)\\[6pt]
+&=u_0^j+r(2u_1^j-2u_0^j)=u_0^j+2r(u_1^j-u_0^j).
+\end{aligned}
+\]
+
+\[
+\boxed{
+u_0^{j+1}=u_0^j+2r(u_1^j-u_0^j)
+}
+\]
+
+
+\vspace{2em}
+\noindent
+\textbf{\small 2. Δεξί άκρο ($i=N_x-1$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial x}(L,t_j)
+\approx
+\frac{\textcolor{red}{u_{N_x}^j}-u_{N_x-2}^j}{2h}=0.
+\]
+
+\vspace{2em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\textcolor{red}{u_{N_x}^j}-u_{N_x-2}^j=0
+\quad\Longrightarrow\quad
+\textcolor{red}{u_{N_x}^j}=u_{N_x-2}^j.
+\]
+
+\vspace{2em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $i=N_x-1$:
+
+\[
+\begin{aligned}
+u_{N_x-1}^{j+1}
+&=u_{N_x-1}^j+
+r(u_{N_x-2}^j-2u_{N_x-1}^j+\textcolor{red}{u_{N_x}^j})=u_{N_x-1}^j+
+r(u_{N_x-2}^j-2u_{N_x-1}^j+u_{N_x-2}^j)\\[6pt]
+&=u_{N_x-1}^j+
+r(2u_{N_x-2}^j-2u_{N_x-1}^j)=u_{N_x-1}^j+
+2r(u_{N_x-2}^j-u_{N_x-1}^j).
+\end{aligned}
+\]
+
+\[
+\boxed{
+u_{N_x-1}^{j+1}
+=u_{N_x-1}^j+
+2r(u_{N_x-2}^j-u_{N_x-1}^j)
+}
+\]
+
+\vspace{2em}
+
+
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 9.}
+Να επιλυθovεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L
+\]
+
+\noindent
+με αρχική συνθήκη και οριακές συνθήκες Neumann
+
+\[
+u(x,0)=20+40\cos\left(\frac{\pi x}{L}\right),
+\qquad
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS,
+χρησιμοποιώντας Forward Difference στο αριστερό
+άκρο και Backward Difference στο δεξί άκρο.
+
+\vspace{2em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+u_i^{j+1}
+=u_i^j+r(u_{i-1}^j-2u_i^j+u_{i+1}^j).
+\]
+
+\newpage
+\noindent
+\small{Αριστερό άκρο ($i=0$) -- Forward Difference}
+
+\[
+\frac{u_1^j-u_0^j}{h}=0
+\qquad \longrightarrow \qquad
+\boxed{u_0^j=u_1^j}
+\]
+
+\vspace{1.5em}
+\noindent
+\small{Δεξί άκρο ($i=N_x-1$) -- Backward Difference}
+
+\[
+\frac{u_{N_x-1}^j-u_{N_x-2}^j}{h}=0
+\qquad \longrightarrow \qquad
+\boxed{u_{N_x-1}^j=u_{N_x-2}^j}
+\]
+
+\vspace{1em}
+\noindent
+Για να ικανοποιούνται οι διακριτοποιημένες
+οριακές συνθήκες και στην αρχική χρονική στιγμή
+($j=0$), θέτουμε:
+
+\[
+u_0^0=u_1^0,
+\qquad
+u_{N_x-1}^0=u_{N_x-2}^0.
+\]
+
+\noindent
+Η επιβολή αυτή τροποποιεί τις τιμές της αρχικής
+συνθήκης στα δύο άκρα του πλέγματος.
+
+\vspace{2em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{}
+\codeline{u[:,0] = 20+40*np.cos(np.pi*x/L)}
+\codeline{}
+\codeline{u[0,0] = u[1,0]}
+\codeline{u[-1,0] = u[-2,0]}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,j+1] = u[i,j] + r*(}
+\codeline[2]{u[i-1,j]-2*u[i,j]+u[i+1,j])}
+\codeline{}
+\codeline[1]{u[0,j+1] = u[1,j+1]}
+\codeline[1]{u[-1,j+1] = u[-2,j+1]}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{}
+\codeline{u(:,1) = 20+40*cos(pi*x/L);}
+\codeline{}
+\codeline{u(1,1) = u(2,1);}
+\codeline{u(end,1) = u(end-1,1);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,j+1) = u(i,j) + r*( ...}
+\codeline[2]{u(i-1,j)-2*u(i,j)+u(i+1,j));}
+\codeline{}
+\codeline[1]{u(1,j+1) = u(2,j+1);}
+\codeline[1]{u(end,j+1) = u(end-1,j+1);}
+\codeline{}
+\codeline{end}
+
+\end{minipage}
+\end{examplebox}
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 10.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L
+\]
+
+\[
+u(x,0)=20+40\cos\left(\frac{\pi x}{L}\right), \qquad \frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+
+
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+
+
+\vspace{1.5em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+\[
+u_i^{j+1}
+=u_i^j+r(u_{i-1}^j-2u_i^j+u_{i+1}^j).
+\]
+
+
+\noindent
+\small{Αριστερό άκρο ($i=0$)}
+
+\[
+\boxed{
+u_0^{j+1}=u_0^j+2r(u_1^j-u_0^j)
+}
+\]
+
+\vspace{1em}
+\noindent
+\small{Δεξί άκρο ($i=N_x-1$)}
+
+\[
+\boxed{
+u_{N_x-1}^{j+1}
+=u_{N_x-1}^j+
+2r(u_{N_x-2}^j-u_{N_x-1}^j)
+}
+\]
+
+
+
+\vspace{1em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{}
+\codeline{u[:,0] = 20+40*np.cos(np.pi*x/L)}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,j+1] = u[i,j] + r*(}
+\codeline[2]{u[i-1,j]-2*u[i,j]+u[i+1,j])}
+\codeline{}
+\codeline[1]{u[0,j+1] = u[0,j] + 2*r*(}
+\codeline[2]{u[1,j]-u[0,j])}
+\codeline{}
+\codeline[1]{u[-1,j+1] = u[-1,j] + 2*r*(}
+\codeline[2]{u[-2,j]-u[-1,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{}
+\codeline{u(:,1) = 20+40*cos(pi*x/L);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,j+1) = u(i,j) + r*( ...}
+\codeline[2]{u(i-1,j)-2*u(i,j)+u(i+1,j));}
+\codeline{}
+\codeline[1]{u(1,j+1) = u(1,j) + 2*r*( ...}
+\codeline[2]{u(2,j)-u(1,j));}
+\codeline{}
+\codeline[1]{u(end,j+1) = u(end,j) + 2*r*( ...}
+\codeline[2]{u(end-1,j)-u(end,j));}
+\codeline{}
+\codeline{end}
+
+\end{minipage}
+\end{examplebox}
+
+\newpage
+
+\subsubsection{Ασκήσεις}
+
+
+
+
+
+
+
+\noindent
+\textbf{1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης με τη μέθοδο FTCS. Δίνονται L=1, T=0.1 h=0.1,και k=0.002.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L
+\]
+
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=20+40x+30\sin(\pi x)
+\]
+
+\[
+u(0,t)=20, \qquad
+u(L,t)=60
+\]
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης με τη μέθοδο FTCS. Να προσδιοριστεί επίσης
+η τιμή της θερμοκρασίας για $x=0.35$ και $t=0.05$. Δίνονται L=1,T=0.1, h=0.05 και k=0.001.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L
+\]
+
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+\[
+u(x,0)=20+40x+30\sin(2\pi x)+20x(1-x)
+\]
+
+\[
+u(0,t)=20+10\sin(20\pi t),
+\qquad
+u(L,t)=60+100t
+\]
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{3.} Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης με τη μέθοδο FTCS. Δίνονται L=2, T=0.2, h=0.05 και k=0.001.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=
+\begin{cases}
+20+80x^2, & 0\leq x\leq0.5,\\[4pt]
+60+40\sin\left(\pi(x-0.5)\right),
+& 0.5<x\leq1.5,\\[4pt]
+100-80(x-1.5)^2, & 1.5<x\leq2.
+\end{cases}
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=20+15\sin(10\pi t),
+\qquad
+u(L,t)=80+20t
+\]
+
+\vspace{1em}
+\noindent
+Να προσδιοριστεί επίσης
+η μέγιστη θερμοκρασία, καθώς και η χωρική θέση
+και η χρονική στιγμή στις οποίες εμφανίζεται.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+\newpage
+
+
+
+
+\noindent
+\textbf{4.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS. Δίνονται $L=2$, $T=0.3$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad
+0\leq x\leq2,\quad 0\leq t\leq0.3.
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+\[
+u(x,0)=50
+\]
+
+\[
+u(0,t)=
+\begin{cases}
+50+20\sin(5\pi t), & 0\leq t\leq0.1,\\[4pt]
+70-100(t-0.1), & 0.1<t\leq0.3.
+\end{cases}
+\]
+
+\vspace{1em}
+
+\[
+u(2,t)=
+\begin{cases}
+50+100t, & 0\leq t\leq0.15,\\[4pt]
+65-200(t-0.15)^2, & 0.15<t\leq0.3.
+\end{cases}
+\]
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\vspace{2em}
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με όρο πηγής,
+χρησιμοποιώντας τη μέθοδο FTCS. Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2}
++30e^{-5t}\sin(\pi x),
+\qquad
+0\leq x\leq1,\quad 0\leq t\leq0.2.
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=20+40x
+\]
+
+\[
+u(0,t)=20,\qquad u(1,t)=60.
+\]
+
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+\vspace{2em}
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με όρο πηγής,
+χρησιμοποιώντας τη μέθοδο FTCS. Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2}+3u,
+\qquad
+0\leq x\leq1,\quad 0\leq t\leq0.2.
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=20+40x
+\]
+
+\[
+u(0,t)=20,\qquad u(1,t)=60.
+\]
+
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\newpage
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{7.} Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης με τη μέθοδο FTCS χρησιμοποιώντας κεντρικές διαφορές (Centered Differences) για τη διακριτοποίηση των οριακών συνθηκών. Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2 u}{\partial x^2},
+\qquad 0\leq x\leq1,\quad 0\leq t\leq0.2.
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=1
+\]
+
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-u(L,t).
+\]
+
+
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+
+ 
+\vspace{2em}
+\noindent
+\textbf{8.} Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης με τη μέθοδο FTCS χρησιμοποιώντας κεντρικές διαφορές (Centered Differences) για τη διακριτοποίηση των οριακών συνθηκών.  Δίνονται  L=1,  T=0.2, h=0.05 και k=0.001. Να προσδιορίσετε την τιμη της θερμοκρασιας για $x = 0.5$ και $t = 0.1$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2 u}{\partial x^2},
+\qquad 0 \leq x \leq L
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=20+10x+5\sin(\pi x)
+\]
+
+
+\[
+\frac{\partial u}{\partial x}(0,t)
+=10+5\cos\left(\frac{\pi t}{T}\right)
+\qquad
+\frac{\partial u}{\partial x}(L,t)
+=10-5\sin\left(\frac{\pi t}{T}\right)
+\]
+
+
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+\vspace{2em}
+\noindent
+\textbf{9.} Να επιλυθεί αριθμητικά η μονοδιάστατη εξίσωση διάχυσης χρησιμοποιώντας
+Forward Difference στο αριστερό άκρο και
+Backward Difference στο δεξί άκρο. Επίσης, να  υπολογιστεί αριθμητικά
+η τιμή $u(0.5,0.1)$.. Δίνονται  L=1, T=0.2,  h=0.05 και k=0.001.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2 u}{\partial x^2},
+\qquad 0 \leq x \leq L
+\]
+
+\vspace{1em}
+\noindent
+με αρχικές και συνοριακές συνθήκες:
+
+\[
+u(x,0)=20+4x-\frac{7}{2}x^2+2\sin^2(\pi x)
+\]
+
+\[
+\frac{\partial u}{\partial x}(0,t)
+=4+6\left(\frac{t}{T}\right)^2
+\qquad
+\frac{\partial u}{\partial x}(L,t)
+=-3e^{-t/T}
+\]
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+
+\newpage
+
+
+
+
+\subsection{Μέθοδος FTCS 2D}
+
+
+
+\noindent
+Η μέθοδος FTCS επεκτείνεται σε δύο χωρικές
+διαστάσεις, χρησιμοποιώντας Forward Difference
+ως προς τον χρόνο και Centered Difference
+ως προς τις δύο χωρικές συντεταγμένες. Η δισδιάστατη εξίσωση διάχυσης γράφεται:
+
+\[
+\frac{\partial u}{\partial t}
+=
+D\left(
+\frac{\partial^2 u}{\partial x^2}
++
+\frac{\partial^2 u}{\partial y^2}
+\right)
+\]
+
+\noindent
+όπου $D>0$ είναι ο συντελεστής διάχυσης.
+Θεωρούμε ομοιόμορφο χωρικό πλέγμα με
+βήματα $h_x$, $h_y$ και χρονικό βήμα $k$.
+
+\[
+u_{i,m}^{j}=u(x_i,y_m,t_j)
+\]
+
+\vspace{1em}
+\noindent
+Προσεγγίζουμε τις παραγώγους με
+πεπερασμένες διαφορές:
+
+\[
+\frac{\partial u}{\partial t}
+\approx
+\frac{u_{i,m}^{j+1}-u_{i,m}^{j}}{k}
+\qquad \longrightarrow \quad \text{Forward}
+\]
+
+\[
+\frac{\partial^2u}{\partial x^2}
+\approx
+\frac{
+u_{i-1,m}^{j}-2u_{i,m}^{j}+u_{i+1,m}^{j}
+}{h_x^2}
+\qquad \longrightarrow \quad \text{Centered}
+\]
+
+\[
+\frac{\partial^2u}{\partial y^2}
+\approx
+\frac{
+u_{i,m-1}^{j}-2u_{i,m}^{j}+u_{i,m+1}^{j}
+}{h_y^2}
+\qquad \longrightarrow \quad \text{Centered}
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στην εξίσωση διάχυσης:
+
+\[
+\begin{aligned}
+\frac{u_{i,m}^{j+1}-u_{i,m}^{j}}{k}
+=D\Bigg(
+&\frac{u_{i-1,m}^{j}-2u_{i,m}^{j}+u_{i+1,m}^{j}}{h_x^2}\\
++&\frac{u_{i,m-1}^{j}-2u_{i,m}^{j}+u_{i,m+1}^{j}}{h_y^2}
+\Bigg)
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Λύνοντας ως προς $u_{i,m}^{j+1}$:
+
+\[
+\begin{aligned}
+u_{i,m}^{j+1}
+=u_{i,m}^{j}
+&+\frac{Dk}{h_x^2}
+\left(
+u_{i-1,m}^{j}-2u_{i,m}^{j}+u_{i+1,m}^{j}
+\right)\\
+&+\frac{Dk}{h_y^2}
+\left(
+u_{i,m-1}^{j}-2u_{i,m}^{j}+u_{i,m+1}^{j}
+\right)
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Ορίζουμε:
+
+\[
+r_x=\frac{Dk}{h_x^2},
+\qquad
+r_y=\frac{Dk}{h_y^2}
+\]
+
+
+\vspace{2em}
+\noindent
+Για ίσα χωρικά βήματα $h_x=h_y=h$,
+έχουμε $r_x=r_y=r$, όπου
+
+\[
+r=\frac{Dk}{h^2}.
+\]
+
+\newpage
+\noindent
+Επομένως, η μέθοδος FTCS σε δύο
+διαστάσεις γράφεται:
+
+\begin{equation}
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}=u_{i,m}^{j}
++r\Big(
+&u_{i-1,m}^{j}+u_{i+1,m}^{j}\\
+&+u_{i,m-1}^{j}+u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big)
+\end{aligned}
+}
+\end{equation}
+
+\vspace{1em}
+\noindent
+Η νέα τιμή υπολογίζεται από την τιμή
+στο κεντρικό σημείο και τις τέσσερις
+γειτονικές τιμές του προηγούμενου χρονικού
+βήματος. Η διάταξη αυτή ονομάζεται
+πλέγμα πέντε σημείων (Five-point stencil).
+
+
+
+
+\begin{center}
+\begin{tikzpicture}[x=1.1cm,y=1.1cm,
+    >=Stealth, every node/.style={font=\scriptsize}]
+
+% Grid
+\foreach \i in {0,...,4}{
+    \draw[gray!35] (\i,0) -- (\i,4);
+    \draw[gray!35] (0,\i) -- (4,\i);
+}
+
+\draw[thick] (0,0) rectangle (4,4);
+
+% Grid points
+\foreach \i in {0,...,4}{
+    \foreach \m in {0,...,4}{
+        \fill (\i,\m) circle (1.3pt);
+    }
+}
+
+% Five-point stencil
+\draw[blue,thick] (1,2) -- (3,2);
+\draw[blue,thick] (2,1) -- (2,3);
+
+\foreach \p in {(1,2),(3,2),(2,1),(2,3)}{
+    \fill[blue] \p circle (2.5pt);
+}
+\fill[red] (2,2) circle (3pt);
+
+% Stencil labels
+\node[above=5pt] at (2,3) {$u_{i,m+1}^{j}$};
+\node[below=5pt] at (2,1) {$u_{i,m-1}^{j}$};
+\node[below=5pt] at (1,2) {$u_{i-1,m}^{j}$};
+\node[below=5pt] at (3,2) {$u_{i+1,m}^{j}$};
+\node[above right=3pt] at (2,2) {$u_{i,m}^{j}$};
+
+% Coordinate labels
+\node[below=4pt] at (0,0) {$x_0$};
+\node[below=4pt] at (2,0) {$x_i$};
+\node[below=4pt] at (4,0) {$x_{N_x-1}$};
+
+\node[anchor=east] at (-0.18,0) {$y_0$};
+\node[anchor=east] at (-0.18,2) {$y_m$};
+\node[anchor=east] at (-0.18,4) {$y_{N_y-1}$};
+
+% Spatial steps
+\draw[<->] (1,4.35) -- (2,4.35)
+    node[midway,above] {$h_x$};
+
+\draw[<->] (4.35,1) -- (4.35,2)
+    node[midway,right] {$h_y$};
+
+% Coordinate axes
+\draw[->,thick] (-1.5,-0.65) -- (4.5,-0.65)
+    node[right] {$x$};
+
+\draw[->,thick] (-1.5,-0.4) -- (-1.5,4.5)
+    node[above] {$y$};
+
+\end{tikzpicture}
+\end{center}
+
+
+\vspace{1em}
+\noindent
+Προφανώς, η  FTCS 2D είναι πρώτης τάξης
+ακρίβειας ως προς τον χρόνο και δεύτερης
+τάξης ως προς καθεμία από τις δύο
+χωρικές διαστάσεις.
+
+
+\vspace{1em}
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 11.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη και οριακές συνθήκες Dirichlet:
+
+\[
+u(x,y,0)
+=20+40\sin\left(\frac{\pi x}{L}\right)
+\sin\left(\frac{\pi y}{L}\right)
+\]
+
+\[
+u(0,y,t)=u(L,y,t)=20,
+\qquad
+u(x,0,t)=u(x,L,t)=20.
+\]
+
+\vspace{1em}
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS.
+
+\vspace{2em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}=u_{i,m}^{j}
++r\Big(&u_{i-1,m}^{j}+u_{i+1,m}^{j}\\
+&+u_{i,m-1}^{j}+u_{i,m+1}^{j}
+-4u_{i,m}^{j}\Big)
+\end{aligned}
+}
+\]
+
+\newpage
+\noindent
+Για τα εσωτερικά σημεία προκύπτει:
+
+\[
+L_x=R_x=1,\qquad
+L_y=R_y=1,\qquad
+L_t=0,\quad R_t=1.
+\]
+
+\vspace{2em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)[:,None]}
+\codeline{y = np.arange(0,L+h/2,h)[None,:]}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = x.size}
+\codeline{Ny = y.size}
+\codeline{Nt = t.size}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/4}
+\codeline{}
+\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{}
+\codeline{u[:,:,0] = 20 + 40*(}
+\codeline[1]{np.sin(np.pi*x/L)*}
+\codeline[1]{np.sin(np.pi*y/L))}
+\codeline{}
+\codeline{u[0,:,:] = 20}
+\codeline{u[-1,:,:] = 20}
+\codeline{u[:,0,:] = 20}
+\codeline{u[:,-1,:] = 20}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)[:,None]}
+\codeline{m = np.arange(1,Ny-1)[None,:]}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,m,j+1] = u[i,m,j] + r*(}
+\codeline[2]{u[i-1,m,j]+u[i+1,m,j]}
+\codeline[2]{+u[i,m-1,j]+u[i,m+1,j]}
+\codeline[2]{-4*u[i,m,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{y = 0:h:L;}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Ny = numel(y);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/4);}
+\codeline{}
+\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{}
+\codeline{u(:,:,1) = 20 + 40*( ...}
+\codeline[1]{sin(pi*x/L).*sin(pi*y/L));}
+\codeline{}
+\codeline{}
+\codeline{u(1,:,:) = 20;}
+\codeline{u(end,:,:) = 20;}
+\codeline{u(:,1,:) = 20;}
+\codeline{u(:,end,:) = 20;}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{m = 2:Ny-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,m,j+1) = u(i,m,j) + r*( ...}
+\codeline[2]{u(i-1,m,j)+u(i+1,m,j) + ...}
+\codeline[2]{u(i,m-1,j)+u(i,m+1,j) - ...}
+\codeline[2]{4*u(i,m,j));}
+\codeline{}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 12.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+40x+30\sin(\pi x)\sin(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=20,
+\qquad
+u(L,y,t)=60,
+\]
+
+\[
+u(x,0,t)=20+40x,
+\qquad
+u(x,L,t)=20+40x.
+\]
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.78,
+    every node/.style={font=\small}
+]
+
+% Χρώματα
+\colorlet{boundaryblue}{blue!80!black}
+
+% Υπολογιστικό πεδίο
+\fill[blue!6] (0,0) rectangle (5,5);
+
+% Εσωτερικό πλέγμα
+\foreach \i in {0,...,5}{
+    \draw[gray!35] (\i,0) -- (\i,5);
+}
+
+\foreach \m in {0,...,5}{
+    \draw[gray!35] (0,\m) -- (5,\m);
+}
+
+% Όρια υπολογιστικού πεδίου
+\draw[boundaryblue,very thick]
+(0,0) rectangle (5,5);
+
+% Εσωτερικά σημεία
+\foreach \i in {1,...,4}{
+    \foreach \m in {1,...,4}{
+        \fill[black] (\i,\m) circle (2.3pt);
+    }
+}
+
+% Οριακά σημεία
+\foreach \i in {0,...,5}{
+    \fill[boundaryblue] (\i,0) circle (2.7pt);
+    \fill[boundaryblue] (\i,5) circle (2.7pt);
+}
+
+\foreach \m in {1,...,4}{
+    \fill[boundaryblue] (0,\m) circle (2.7pt);
+    \fill[boundaryblue] (5,\m) circle (2.7pt);
+}
+
+% Άξονες
+\draw[->,thick] (-2.2,-1.4) -- (6.8,-1.4)
+node[right] {$x$};
+
+\draw[->,thick] (-2.2,-1.4) -- (-2.2,6.4)
+node[above] {$y$};
+
+% Συντεταγμένες γωνιών
+\node[anchor=north east]
+at (-0.12,-0.10) {$(0,0)$};
+
+\node[anchor=north west]
+at (5.12,-0.10) {$(L,0)$};
+
+\node[anchor=south east]
+at (-0.12,5.12) {$(0,L)$};
+
+\node[anchor=south west]
+at (5.12,5.12) {$(L,L)$};
+
+% Οριακές συνθήκες
+\node[boundaryblue,rotate=90]
+at (-0.38,2.5) {$u(0,y,t)=20$};
+
+\node[boundaryblue,rotate=90]
+at (5.38,2.5) {$u(L,y,t)=60$};
+
+\node[boundaryblue]
+at (2.5,-0.38)
+{$u(x,0,t)=20+40x$};
+
+\node[boundaryblue]
+at (2.5,5.38)
+{$u(x,L,t)=20+40x$};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{1.5em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}
+&=u_{i,m}^{j}
++r\Big(
+u_{i-1,m}^{j}
++u_{i+1,m}^{j}\\
+&\qquad
++u_{i,m-1}^{j}
++u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big).
+\end{aligned}
+}
+\]
+
+\noindent
+όπου:
+
+\[
+r=\frac{k}{h^2}
+=\frac{0.002}{0.1^2}
+=0.2\leq\frac14.
+\]
+
+\vspace{1em}
+\noindent
+Οι οριακές συνθήκες Dirichlet
+καθορίζουν τις τιμές της λύσης στις
+τέσσερις πλευρές του πλέγματος.
+Επομένως, η μέθοδος FTCS εφαρμόζεται
+μόνο στα εσωτερικά σημεία.
+
+\medskip
+\noindent
+Για τα εσωτερικά σημεία προκύπτει:
+
+\[
+L_x=R_x=1,\qquad
+L_y=R_y=1,\qquad
+L_t=0,\quad R_t=1.
+\]
+
+\newpage
+\noindent
+\medskip
+
+% =====================================
+% Αρχικοποίηση
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.002}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)[:,None]}
+\codeline{y = np.arange(0,L+h/2,h)[None,:]}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = x.size}
+\codeline{Ny = y.size}
+\codeline{Nt = t.size}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/4}
+\codeline{}
+\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{}
+\codeline{u[:,:,0] = 20 + 40*x + (}
+\codeline[1]{30*np.sin(np.pi*x)*}
+\codeline[1]{np.sin(np.pi*y))}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.002;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{y = 0:h:L;}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Ny = numel(y);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/4);}
+\codeline{}
+\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{}
+\codeline{u(:,:,1) = 20 + 40*x + ...}
+\codeline[1]{30*sin(pi*x).*sin(pi*y);}
+\codeline{}
+\end{minipage}
+
+\par\medskip
+
+% =====================================
+% Οριακές συνθήκες
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{u[0,:,:] = 20}
+\codeline{u[-1,:,:] = 60}
+\codeline{}
+\codeline{u[:,0,:] = 20+40*x}
+\codeline{}
+\codeline{u[:,-1,:] = 20+40*x}
+\codeline{}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)[:,None]}
+\codeline{m = np.arange(1,Ny-1)[None,:]}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{u(1,:,:) = 20;}
+\codeline{u(end,:,:) = 60;}
+\codeline{}
+\codeline{u(:,1,:) = 20+40*x + ...}
+\codeline[1]{zeros(1,1,Nt);}
+\codeline{u(:,end,:) = 20+40*x + ...}
+\codeline[1]{zeros(1,1,Nt);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{m = 2:Ny-1;}
+\end{minipage}
+
+\par\medskip
+
+% =====================================
+% Μέθοδος FTCS
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,m,j+1] = u[i,m,j] + r*(}
+\codeline[2]{u[i-1,m,j]+u[i+1,m,j]}
+\codeline[2]{+u[i,m-1,j]+u[i,m+1,j]}
+\codeline[2]{-4*u[i,m,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,m,j+1) = u(i,m,j) + r*( ...}
+\codeline[2]{u(i-1,m,j)+u(i+1,m,j) + ...}
+\codeline[2]{u(i,m-1,j)+u(i,m+1,j) - ...}
+\codeline[2]{4*u(i,m,j));}
+\codeline{end}
+\end{minipage}
+
+\vspace{1em}
+\noindent
+\textit{Παρατήρηση:}
+Τα διανύσματα $x$ και $y$ ορίζονται
+εξαρχής με διαστάσεις $N_x\times 1$
+και $1\times N_y$, αντίστοιχα.
+Επομένως, η αρχική συνθήκη υπολογίζεται
+απευθείας μέσω broadcasting, χωρίς τη χρήση
+των \texttt{meshgrid} και \texttt{ndgrid}.
+\vspace{1em}
+\noindent
+Για οριακές συνθήκες Dirichlet που εξαρτώνται
+από τη χωρική θέση αλλά όχι από τον χρόνο,
+οι ίδιες οριακές τιμές εφαρμόζονται
+σε όλες τις χρονικές στιγμές.
+Στην Python αυτό πραγματοποιείται αυτόματα
+μέσω broadcasting, ενώ στο MATLAB
+χρησιμοποιούμε το \texttt{+ zeros(1,1,Nt)}.
+
+
+\end{examplebox}
+\newpage
+
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 13.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+40x+30\sin(\pi x)\sin(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=20,
+\qquad
+u(L,y,t)=60,
+\]
+
+\[
+u(x,0,t)=20+40x,
+\]
+
+\[
+u(x,L,t)=20+40x+10t\sin(\pi x).
+\]
+
+\vspace{1em}
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης και να παρουσιαστεί
+η κατανομή της θερμοκρασίας
+στη χρονική στιγμή $t=T$.
+
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.78,
+    every node/.style={font=\small}
+]
+
+\colorlet{boundaryblue}{blue!80!black}
+\colorlet{boundaryred}{red!80!black}
+
+% Υπολογιστικό πεδίο
+\fill[blue!6] (0,0) rectangle (5,5);
+
+% Εσωτερικό πλέγμα
+\foreach \i in {0,...,5}{
+    \draw[gray!35] (\i,0) -- (\i,5);
+}
+
+\foreach \m in {0,...,5}{
+    \draw[gray!35] (0,\m) -- (5,\m);
+}
+
+% Όρια υπολογιστικού πεδίου
+\draw[boundaryblue,very thick]
+(0,5) -- (0,0) -- (5,0) -- (5,5);
+
+\draw[boundaryred,very thick]
+(0,5) -- (5,5);
+
+% Εσωτερικά σημεία
+\foreach \i in {1,...,4}{
+    \foreach \m in {1,...,4}{
+        \fill[black] (\i,\m) circle (2.3pt);
+    }
+}
+
+% Οριακά σημεία
+\foreach \i in {0,...,5}{
+    \fill[boundaryblue] (\i,0) circle (2.7pt);
+}
+
+\foreach \m in {1,...,5}{
+    \fill[boundaryblue] (0,\m) circle (2.7pt);
+    \fill[boundaryblue] (5,\m) circle (2.7pt);
+}
+
+\foreach \i in {1,...,4}{
+    \fill[boundaryred] (\i,5) circle (2.7pt);
+}
+
+% Άξονες
+\draw[->,thick] (-2.2,-1.4) -- (6.8,-1.4)
+node[right] {$x$};
+
+\draw[->,thick] (-2.2,-1.4) -- (-2.2,6.8)
+node[above] {$y$};
+
+% Συντεταγμένες γωνιών
+\node[anchor=north east]
+at (-0.12,-0.10) {$(0,0)$};
+
+\node[anchor=north west]
+at (5.12,-0.10) {$(L,0)$};
+
+\node[anchor=south east]
+at (-0.12,5.02) {$(0,L)$};
+
+\node[anchor=south west]
+at (5.12,5.02) {$(L,L)$};
+
+% Οριακές συνθήκες
+\node[boundaryblue,rotate=90]
+at (-0.38,2.5) {$u(0,y,t)=20$};
+
+\node[boundaryblue,rotate=90]
+at (5.38,2.5) {$u(L,y,t)=60$};
+
+\node[boundaryblue]
+at (2.5,-0.38)
+{$u(x,0,t)=20+40x$};
+
+% Χρονικά μεταβαλλόμενη οριακή συνθήκη
+\node[boundaryred]
+at (2.5,6.15)
+{$u(x,L,t)=20+40x+10t\sin(\pi x)$};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{1.5em}
+
+
+
+\vspace{2em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}
+&=u_{i,m}^{j}
++r\Big(
+u_{i-1,m}^{j}
++u_{i+1,m}^{j}\\
+&\qquad
++u_{i,m-1}^{j}
++u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big).
+\end{aligned}
+}
+\]
+
+\noindent
+όπου:
+
+\[
+r=\frac{k}{h^2}
+=\frac{0.002}{0.1^2}
+=0.2\leq\frac14.
+\]
+
+\newpage
+\noindent
+Για τα εσωτερικά σημεία προκύπτει:
+
+\[
+L_x=R_x=1,\qquad
+L_y=R_y=1,\qquad
+L_t=0,\quad R_t=1.
+\]
+
+\medskip
+
+% =====================================
+% Αρχικοποίηση
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.002}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)[:,None]}
+\codeline{y = np.arange(0,L+h/2,h)[None,:]}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = x.size}
+\codeline{Ny = y.size}
+\codeline{Nt = t.size}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/4}
+\codeline{}
+\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{}
+\codeline{u[:,:,0] = (20 + 40*x +}
+\codeline[1]{30*np.sin(np.pi*x)*}
+\codeline[1]{np.sin(np.pi*y))}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.002;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{y = 0:h:L;}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Ny = numel(y);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/4);}
+\codeline{}
+\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{}
+\codeline{u(:,:,1) = 20 + 40*x + ...}
+\codeline[1]{30*sin(pi*x).*sin(pi*y);}
+\codeline{}
+\end{minipage}
+
+\par\medskip
+
+% =====================================
+% Οριακές συνθήκες
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{u[0,:,:] = 20}
+\codeline{u[-1,:,:] = 60}
+\codeline{}
+\codeline{u[:,0,:] = 20+40*x}
+\codeline{}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)[:,None]}
+\codeline{m = np.arange(1,Ny-1)[None,:]}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{u(1,:,:) = 20;}
+\codeline{u(end,:,:) = 60;}
+\codeline{}
+\codeline{u(:,1,:) = 20+40*x + ...}
+\codeline[1]{zeros(1,1,Nt);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{m = 2:Ny-1;}
+\end{minipage}
+
+\par\medskip
+
+% =====================================
+% Μέθοδος FTCS
+% =====================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,m,j+1] = u[i,m,j] + r*(}
+\codeline[2]{u[i-1,m,j]+u[i+1,m,j]}
+\codeline[2]{+u[i,m-1,j]+u[i,m+1,j]}
+\codeline[2]{-4*u[i,m,j])}
+\codeline{}
+\codeline[1]{u[i,-1,j+1] = (20+40*x[i,0] +}
+\codeline[2]{10*t[j+1]*np.sin(np.pi*x[i,0]))}
+\codeline{}
+\codeline{}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,m,j+1) = u(i,m,j) + r*( ...}
+\codeline[2]{u(i-1,m,j)+u(i+1,m,j) + ...}
+\codeline[2]{u(i,m-1,j)+u(i,m+1,j) - ...}
+\codeline[2]{4*u(i,m,j));}
+\codeline{}
+\codeline[1]{u(i,end,j+1) = 20+40*x(i) + ...}
+\codeline[2]{10*t(j+1)*sin(pi*x(i));}
+\codeline{}
+\codeline{end}
+\end{minipage}
+
+\end{examplebox}
+
+
+\newpage
+
+
+
+\subsubsection{Ευστάθεια της Μεθόδου FTCS 2D}
+
+\noindent
+Για τη δισδιάστατη εξίσωση διάχυσης,
+η μέθοδος FTCS γράφεται:
+
+\[
+\begin{aligned}
+u_{i,m}^{j+1}=u_{i,m}^{j}
+&+r_x(u_{i-1,m}^{j}-2u_{i,m}^{j}
++u_{i+1,m}^{j})\\
+&+r_y(u_{i,m-1}^{j}-2u_{i,m}^{j}
++u_{i,m+1}^{j})
+\end{aligned}
+\]
+
+\[
+r_x=\frac{Dk}{h_x^2},
+\qquad
+r_y=\frac{Dk}{h_y^2}.
+\]
+
+\vspace{1em}
+\noindent
+Αναδιατάσσοντας:
+
+\[
+\begin{aligned}
+u_{i,m}^{j+1}
+={}&(1-2r_x-2r_y)u_{i,m}^{j}\\
+&+r_x(u_{i-1,m}^{j}+u_{i+1,m}^{j})\\
+&+r_y(u_{i,m-1}^{j}+u_{i,m+1}^{j})
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Για να αποτελεί η νέα θερμοκρασία
+σταθμισμένο μέσο των πέντε προηγούμενων
+θερμοκρασιών, απαιτούμε οι συντελεστές
+να είναι μη αρνητικοί και το άθροισμά
+τους να ισούται με $1^{*}$.
+
+\[
+(1-2r_x-2r_y)+2r_x+2r_y=1.
+\]
+
+\noindent
+Επειδή $D,k,h_x,h_y>0$, έχουμε
+$r_x,r_y>0$. Επομένως, απαιτούμε:
+
+\[
+1-2r_x-2r_y\geq0
+\]
+
+\[
+2(r_x+r_y)\leq1
+\]
+
+\noindent
+Καταλήγουμε στη συνθήκη ευστάθειας:
+
+\begin{equation}
+\boxed{
+r_x+r_y
+=Dk\left(\frac{1}{h_x^2}
++\frac{1}{h_y^2}\right)
+\leq\frac12
+}
+\end{equation}
+
+\vspace{1em}
+\noindent
+Για ίσα χωρικά βήματα $h_x=h_y=h$,
+έχουμε $r_x=r_y=r$. Συνεπώς:
+
+\[
+2r\leq\frac12
+\]
+
+\begin{equation}
+\boxed{
+r=\frac{Dk}{h^2}\leq\frac14
+}
+\end{equation}
+
+\vspace{2em}
+\noindent
+\textit{$^{*}$Σημείωση:}
+Το άθροισμα των συντελεστών ισούται με $1$,
+επειδή η μέθοδος FTCS διατηρεί μια χωρικά
+σταθερή θερμοκρασία. Πράγματι, αν όλα τα
+σημεία έχουν θερμοκρασία $C$, τότε:
+
+\[
+u_{i,m}^{j+1}
+=C+r_x(C-2C+C)+r_y(C-2C+C)=C.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, το άθροισμα των συντελεστών
+είναι $1$. Για να αποτελεί η νέα τιμή
+σταθμισμένο μέσο, απαιτείται επιπλέον
+οι συντελεστές να είναι μη αρνητικοί (Η μη αρνητικότητα εξασφαλίζει ότι η νέα θερμοκρασία είναι κυρτός συνδυασμός των πέντε προηγούμενων τιμών. Έτσι δεν δημιουργούνται νέα τοπικά ακρότατα στο αριθμητικό βήμα).
+
+
+
+\newpage
+
+
+\subsubsection{Οριακές Συνθήκες Neumann 2D}
+
+\noindent
+Στη δισδιάστατη εξίσωση διάχυσης,
+οι οριακές συνθήκες Neumann καθορίζουν
+τη χωρική παράγωγο της λύσης στις
+τέσσερις πλευρές του υπολογιστικού πεδίου.
+Για παράδειγμα, σε μια θερμικά μονωμένη
+τετραγωνική πλάκα έχουμε:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,y,t)=0,
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=0,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=0.
+\]
+
+\noindent
+Για την εφαρμογή των συνθηκών αυτών,
+προσεγγίζουμε τις χωρικές παραγώγους
+με πεπερασμένες διαφορές όπως κάναμε και στην 1D.
+
+\vspace{1em}
+
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.85,
+    every node/.style={font=\small}
+]
+
+% Χρώματα
+\colorlet{boundaryblue}{blue!80!black}
+\colorlet{ghostred}{red!80!black}
+
+% Υπολογιστικό πεδίο
+\fill[blue!8] (0,0) rectangle (5,4);
+
+% Εσωτερικό πλέγμα
+\foreach \i in {0,...,5}{
+    \draw[gray!35] (\i,0) -- (\i,4);
+}
+
+\foreach \m in {0,...,4}{
+    \draw[gray!35] (0,\m) -- (5,\m);
+}
+
+% Εικονικές προεκτάσεις
+\foreach \m in {0,...,4}{
+    \draw[gray!50,dashed] (-1,\m) -- (0,\m);
+    \draw[gray!50,dashed] (5,\m) -- (6,\m);
+}
+
+\foreach \i in {0,...,5}{
+    \draw[gray!50,dashed] (\i,-1) -- (\i,0);
+    \draw[gray!50,dashed] (\i,4) -- (\i,5);
+}
+
+% Όρια υπολογιστικού πεδίου
+\draw[boundaryblue,very thick]
+(0,0) rectangle (5,4);
+
+% Εσωτερικά σημεία
+\foreach \i in {1,...,4}{
+    \foreach \m in {1,...,3}{
+        \fill[black] (\i,\m) circle (2.3pt);
+    }
+}
+
+% Οριακά σημεία
+\foreach \i in {0,...,5}{
+    \fill[boundaryblue] (\i,0) circle (2.7pt);
+    \fill[boundaryblue] (\i,4) circle (2.7pt);
+}
+
+\foreach \m in {1,...,3}{
+    \fill[boundaryblue] (0,\m) circle (2.7pt);
+    \fill[boundaryblue] (5,\m) circle (2.7pt);
+}
+
+% Εικονικά σημεία (Ghost points)
+\foreach \m in {0,...,4}{
+    \fill[ghostred] (-1,\m) circle (2.7pt);
+    \fill[ghostred] (6,\m) circle (2.7pt);
+}
+
+\foreach \i in {0,...,5}{
+    \fill[ghostred] (\i,-1) circle (2.7pt);
+    \fill[ghostred] (\i,5) circle (2.7pt);
+}
+
+% Άξονες
+% Ο άξονας y μετατοπισμένος αριστερά
+\draw[->,thick] (-3.3,-1.4) -- (6.7,-1.4)
+node[right] {$x$};
+
+\draw[->,thick] (-3.3,-1.4) -- (-3.3,5.7)
+node[above] {$y$};
+
+% Συντεταγμένες γωνιών
+% Αριστερές ετικέτες στην ίδια κατακόρυφη ευθεία
+\node[anchor=south east]
+at (-0.12,4.15) {$(0,N_y-1)$};
+
+\node[anchor=north east]
+at (-0.12,-0.10) {$(0,0)$};
+
+% Δεξιές ετικέτες
+\node[anchor=south west]
+at (5.15,4.15) {$(N_x-1,N_y-1)$};
+
+\node[anchor=north west]
+at (5.15,-0.10) {$(N_x-1,0)$};
+
+% Ονόματα πλευρών
+\node[boundaryblue,rotate=90]
+at (-0.35,2) {Αριστερή};
+
+\node[boundaryblue,rotate=90]
+at (5.35,2) {Δεξιά};
+
+\node[boundaryblue]
+at (2.5,-0.30) {Κάτω};
+
+\node[boundaryblue]
+at (2.5,4.30) {Άνω};
+
+% Ετικέτα εικονικών σημείων
+\node[ghostred]
+at (2.5,5.65) {Ghost points};
+
+\end{tikzpicture}
+\end{center}
+
+
+
+\vspace{1em}
+\noindent
+\textbf{Forward και Backward Difference}
+
+\medskip
+\noindent
+Στις αριστερές και κάτω πλευρές
+χρησιμοποιούμε Forward Difference,
+ενώ στις δεξιές και άνω πλευρές
+Backward Difference.
+
+\[
+\begin{aligned}
+x=0:\quad&
+\frac{u_{1,m}^j-u_{0,m}^j}{h}=0
+\Rightarrow
+u_{0,m}^j=u_{1,m}^j,
+\\[8pt]
+x=L:\quad&
+\frac{u_{N_x-1,m}^j-u_{N_x-2,m}^j}{h}=0
+\Rightarrow
+u_{N_x-1,m}^j=u_{N_x-2,m}^j.
+\end{aligned}
+\]
+
+\[
+\begin{aligned}
+y=0:\quad&
+\frac{u_{i,1}^j-u_{i,0}^j}{h}=0
+\Rightarrow
+u_{i,0}^j=u_{i,1}^j,
+\\[8pt]
+y=L:\quad&
+\frac{u_{i,N_y-1}^j-u_{i,N_y-2}^j}{h}=0
+\Rightarrow
+u_{i,N_y-1}^j=u_{i,N_y-2}^j.
+\end{aligned}
+\]
+
+\noindent
+Οι προσεγγίσεις είναι πρώτης τάξης
+ακρίβειας και δεν απαιτούν
+εικονικά σημεία.
+
+\newpage
+\noindent
+\textbf{Centered Difference}
+
+\medskip
+\noindent
+Για προσέγγιση δεύτερης τάξης
+της οριακής παραγώγου χρησιμοποιούμε
+Centered Difference. Επειδή στις πλευρές
+λείπουν γειτονικά σημεία, εισάγουμε
+εικονικά σημεία (ghost points)
+εκτός του υπολογιστικού πεδίου.
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS για τη δισδιάστατη
+εξίσωση διάχυσης είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}
+&=u_{i,m}^{j}
++r\Big(
+u_{i-1,m}^{j}
++u_{i+1,m}^{j}
++u_{i,m-1}^{j}
++u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big)
+\end{aligned}
+}
+\qquad
+r=\frac{k}{h^2}\leq\frac14
+\]
+
+
+
+
+\vspace{1.5em}
+\noindent
+\textbf{\small 1. Αριστερή πλευρά ($i=0$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y_m,t_j)
+\approx
+\frac{u_{1,m}^{j}
+-\textcolor{red}{u_{-1,m}^{j}}}{2h}=0.
+\]
+
+\vspace{1em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\textcolor{red}{u_{-1,m}^{j}}
+=u_{1,m}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $i=0$:
+
+\[
+\begin{aligned}
+u_{0,m}^{j+1}
+&=u_{0,m}^{j}
++r\Big(
+\textcolor{red}{u_{-1,m}^{j}}
++u_{1,m}^{j}
++u_{0,m-1}^{j}
++u_{0,m+1}^{j}
+-4u_{0,m}^{j}
+\Big)
+\\[6pt]
+&=u_{0,m}^{j}
++r\Big(
+2u_{1,m}^{j}
++u_{0,m-1}^{j}
++u_{0,m+1}^{j}
+-4u_{0,m}^{j}
+\Big)
+\end{aligned}
+\]
+
+\[
+\boxed{
+u_{0,m}^{j+1}
+=u_{0,m}^{j}
++r\Big(
+2u_{1,m}^{j}
++u_{0,m-1}^{j}
++u_{0,m+1}^{j}
+-4u_{0,m}^{j}
+\Big)
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{\small 2. Δεξιά πλευρά ($i=N_x-1$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial x}(L,y_m,t_j)
+\approx
+\frac{
+\textcolor{red}{u_{N_x,m}^{j}}
+-u_{N_x-2,m}^{j}
+}{2h}=0.
+\]
+
+\vspace{1em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\textcolor{red}{u_{N_x,m}^{j}}
+=u_{N_x-2,m}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $i=N_x-1$:
+
+\[
+\begin{aligned}
+u_{N_x-1,m}^{j+1}
+&=u_{N_x-1,m}^{j}
++r\Big(
+u_{N_x-2,m}^{j}
++\textcolor{red}{u_{N_x,m}^{j}}
++u_{N_x-1,m-1}^{j}
++u_{N_x-1,m+1}^{j}
+-4u_{N_x-1,m}^{j}
+\Big)
+\\[6pt]
+&=u_{N_x-1,m}^{j}
++r\Big(
+2u_{N_x-2,m}^{j}
++u_{N_x-1,m-1}^{j}
++u_{N_x-1,m+1}^{j}
+-4u_{N_x-1,m}^{j}
+\Big).
+\end{aligned}
+\]
+
+\[
+\boxed{
+u_{N_x-1,m}^{j+1}=u_{N_x-1,m}^{j}
++r\Big(
+2u_{N_x-2,m}^{j}
++u_{N_x-1,m-1}^{j}
++u_{N_x-1,m+1}^{j}
+-4u_{N_x-1,m}^{j}
+\Big)
+}
+\]
+
+\newpage
+\noindent
+\textbf{\small 3. Κάτω πλευρά ($m=0$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial y}(x_i,0,t_j)
+\approx
+\frac{u_{i,1}^{j}
+-\textcolor{red}{u_{i,-1}^{j}}}{2h}=0.
+\]
+
+\vspace{1em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\textcolor{red}{u_{i,-1}^{j}}
+=u_{i,1}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $m=0$:
+
+\[
+\begin{aligned}
+u_{i,0}^{j+1}
+&=u_{i,0}^{j}
++r\Big(
+u_{i-1,0}^{j}
++u_{i+1,0}^{j}
++\textcolor{red}{u_{i,-1}^{j}}
++u_{i,1}^{j}
+-4u_{i,0}^{j}
+\Big)
+\\[6pt]
+&=u_{i,0}^{j}
++r\Big(
+u_{i-1,0}^{j}
++u_{i+1,0}^{j}
++2u_{i,1}^{j}
+-4u_{i,0}^{j}
+\Big).
+\end{aligned}
+\]
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,0}^{j+1}
+&=u_{i,0}^{j}
++r\Big(
+u_{i-1,0}^{j}
++u_{i+1,0}^{j}
++2u_{i,1}^{j}
+-4u_{i,0}^{j}
+\Big).
+\end{aligned}
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{\small 4. Άνω πλευρά ($m=N_y-1$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στη συνθήκη Neumann:
+
+\[
+\frac{\partial u}{\partial y}(x_i,L,t_j)
+\approx
+\frac{
+\textcolor{red}{u_{i,N_y}^{j}}
+-u_{i,N_y-2}^{j}
+}{2h}=0.
+\]
+
+\vspace{1em}
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\textcolor{red}{u_{i,N_y}^{j}}
+=u_{i,N_y-2}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS
+για $m=N_y-1$:
+
+\[
+\begin{aligned}
+u_{i,N_y-1}^{j+1}
+&=u_{i,N_y-1}^{j}
++r\Big(
+u_{i-1,N_y-1}^{j}
++u_{i+1,N_y-1}^{j}
++u_{i,N_y-2}^{j}
++\textcolor{red}{u_{i,N_y}^{j}}
+-4u_{i,N_y-1}^{j}
+\Big)
+\\[6pt]
+&=u_{i,N_y-1}^{j}
++r\Big(
+u_{i-1,N_y-1}^{j}
++u_{i+1,N_y-1}^{j}
++2u_{i,N_y-2}^{j}
+-4u_{i,N_y-1}^{j}
+\Big).
+\end{aligned}
+\]
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,N_y-1}^{j+1}
+&=u_{i,N_y-1}^{j}
++r\Big(
+u_{i-1,N_y-1}^{j}
++u_{i+1,N_y-1}^{j}
++2u_{i,N_y-2}^{j}
+-4u_{i,N_y-1}^{j}
+\Big).
+\end{aligned}
+}
+\]
+
+\vspace{3.5em}
+\noindent
+\textbf{Σημείωση:}
+Μέχρι τώρα εφαρμόσαμε την ίδια διαδικασία
+με τη μονοδιάστατη περίπτωση (1D),
+εξετάζοντας τις οριακές συνθήκες Neumann
+και στις δύο χωρικές κατευθύνσεις.
+Ωστόσο, δέν ειμαστε σε θέση ακόμη να περιγράψουμε πλήρος την συμπεριφορά  στα σύνορα.  Στη δισδιάστατη
+περίπτωση (2D) πρέπει να εξετάσουμε
+επιπλέον τις τέσσερις γωνίες του πλέγματος.
+
+\newpage
+\noindent
+\textbf{Γωνίες του Πλέγματος}
+
+\medskip
+\noindent
+Στις τέσσερις γωνίες συναντώνται
+δύο οριακές πλευρές. Επομένως,
+εφαρμόζουμε τις συνθήκες Neumann
+ταυτόχρονα στις κατευθύνσεις $x$ και $y$.
+
+\vspace{1em}
+\noindent
+\textbf{\small 5. Κάτω αριστερή γωνία
+($(i,m)=(0,0)$)}
+
+\medskip
+\noindent
+Από τις δύο συνθήκες Neumann έχουμε:
+
+\[
+\frac{u_{1,0}^{j}
+-\textcolor{red}{u_{-1,0}^{j}}}{2h}=0,
+\qquad
+\frac{u_{0,1}^{j}
+-\textcolor{red}{u_{0,-1}^{j}}}{2h}=0
+\]
+
+\noindent
+Επομένως:
+
+\[
+\textcolor{red}{u_{-1,0}^{j}}
+=u_{1,0}^{j},
+\qquad
+\textcolor{red}{u_{0,-1}^{j}}
+=u_{0,1}^{j}
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστούμε στον τύπο FTCS:
+
+\[
+\begin{aligned}
+u_{0,0}^{j+1}
+&=u_{0,0}^{j}
++r\Big(
+\textcolor{red}{u_{-1,0}^{j}}
++u_{1,0}^{j}
++\textcolor{red}{u_{0,-1}^{j}}
++u_{0,1}^{j}
+-4u_{0,0}^{j}
+\Big)
+\\[6pt]
+&=u_{0,0}^{j}
++r\Big(
+2u_{1,0}^{j}
++2u_{0,1}^{j}
+-4u_{0,0}^{j}
+\Big)
+\\[6pt]
+&=u_{0,0}^{j}
++2r\Big(
+u_{1,0}^{j}
++u_{0,1}^{j}
+-2u_{0,0}^{j}
+\Big)
+\end{aligned}
+\]
+
+\[
+\boxed{
+u_{0,0}^{j+1}
+=u_{0,0}^{j}
++2r\Big(
+u_{1,0}^{j}
++u_{0,1}^{j}
+-2u_{0,0}^{j}
+\Big)
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{\small 6. Κάτω δεξιά γωνία
+($(i,m)=(N_x-1,0)$)}
+
+\medskip
+\noindent
+Από τις συνθήκες Neumann:
+
+\[
+u_{N_x,0}^{j}=u_{N_x-2,0}^{j},
+\qquad
+u_{N_x-1,-1}^{j}=u_{N_x-1,1}^{j}
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στον τύπο FTCS:
+
+\[
+\boxed{
+\begin{aligned}
+u_{N_x-1,0}^{j+1}
+&=u_{N_x-1,0}^{j}
++2r\Big(
+u_{N_x-2,0}^{j}
++u_{N_x-1,1}^{j}
+-2u_{N_x-1,0}^{j}
+\Big)
+\end{aligned}
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{\small 7. Άνω αριστερή γωνία
+($(i,m)=(0,N_y-1)$)}
+
+\vspace{1em}
+\noindent
+Από τις συνθήκες Neumann:
+
+\[
+u_{-1,N_y-1}^{j}=u_{1,N_y-1}^{j},
+\qquad
+u_{0,N_y}^{j}=u_{0,N_y-2}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στον τύπο FTCS:
+
+\[
+\boxed{
+\begin{aligned}
+u_{0,N_y-1}^{j+1}
+&=u_{0,N_y-1}^{j}
++2r\Big(
+u_{1,N_y-1}^{j}
++u_{0,N_y-2}^{j}
+-2u_{0,N_y-1}^{j}
+\Big).
+\end{aligned}
+}
+\]
+
+\newpage
+\noindent
+\textbf{\small 8. Άνω δεξιά γωνία
+($(i,m)=(N_x-1,N_y-1)$)}
+
+\vspace{1em}
+\noindent
+Από τις συνθήκες Neumann:
+
+\[
+u_{N_x,N_y-1}^{j}=u_{N_x-2,N_y-1}^{j},
+\qquad
+u_{N_x-1,N_y}^{j}=u_{N_x-1,N_y-2}^{j}.
+\]
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στον τύπο FTCS:
+
+\[
+\boxed{
+\begin{aligned}
+u_{N_x-1,N_y-1}^{j+1}
+&=u_{N_x-1,N_y-1}^{j}
++2r\Big(
+u_{N_x-2,N_y-1}^{j}
++u_{N_x-1,N_y-2}^{j}
+-2u_{N_x-1,N_y-1}^{j}
+\Big)
+\end{aligned}
+}
+\]
+
+
+
+\vspace{2em}
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 14.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2 u}{\partial x^2}
++
+\frac{\partial^2 u}{\partial y^2},
+\qquad
+0\leq x\leq L,\quad 0\leq y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+40\cos\left(\frac{\pi x}{L}\right)
+\cos\left(\frac{\pi y}{L}\right).
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,y,t)=0,
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=0,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.78,
+    every node/.style={font=\small}
+]
+
+% Χρώματα
+\colorlet{boundaryblue}{blue!80!black}
+
+% Υπολογιστικό πεδίο
+\fill[blue!6] (0,0) rectangle (5,5);
+
+% Εσωτερικό πλέγμα
+\foreach \i in {0,...,5}{
+    \draw[gray!35] (\i,0) -- (\i,5);
+}
+
+\foreach \m in {0,...,5}{
+    \draw[gray!35] (0,\m) -- (5,\m);
+}
+
+% Όρια υπολογιστικού πεδίου
+\draw[boundaryblue,very thick]
+(0,0) rectangle (5,5);
+
+% Εσωτερικά σημεία
+\foreach \i in {1,...,4}{
+    \foreach \m in {1,...,4}{
+        \fill[black] (\i,\m) circle (2.3pt);
+    }
+}
+
+% Οριακά σημεία
+\foreach \i in {0,...,5}{
+    \fill[boundaryblue] (\i,0) circle (2.7pt);
+    \fill[boundaryblue] (\i,5) circle (2.7pt);
+}
+
+\foreach \m in {1,...,4}{
+    \fill[boundaryblue] (0,\m) circle (2.7pt);
+    \fill[boundaryblue] (5,\m) circle (2.7pt);
+}
+
+% Άξονες
+\draw[->,thick] (-2.2,-1.6) -- (6.8,-1.6)
+node[right] {$x$};
+
+\draw[->,thick] (-2.2,-1.6) -- (-2.2,6.8)
+node[above] {$y$};
+
+% Συντεταγμένες γωνιών
+\node[anchor=north east]
+at (-0.12,-0.10) {$(0,0)$};
+
+\node[anchor=north west]
+at (5.12,-0.10) {$(L,0)$};
+
+\node[anchor=south east]
+at (-0.12,5.12) {$(0,L)$};
+
+\node[anchor=south west]
+at (5.12,5.12) {$(L,L)$};
+
+% Οριακές συνθήκες Neumann
+\node[boundaryblue,rotate=90]
+at (-0.65,2.5)
+{$\displaystyle\frac{\partial u}{\partial x}(0,y,t)=0$};
+
+\node[boundaryblue,rotate=90]
+at (5.65,2.5)
+{$\displaystyle\frac{\partial u}{\partial x}(L,y,t)=0$};
+
+\node[boundaryblue]
+at (2.5,-0.65)
+{$\displaystyle\frac{\partial u}{\partial y}(x,0,t)=0$};
+
+\node[boundaryblue]
+at (2.5,5.65)
+{$\displaystyle\frac{\partial u}{\partial y}(x,L,t)=0$};
+
+\end{tikzpicture}
+\end{center}
+
+\newpage
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}
+&=u_{i,m}^{j}
++r\Big(
+u_{i-1,m}^{j}
++u_{i+1,m}^{j}\\
+&\qquad
++u_{i,m-1}^{j}
++u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big)
+\end{aligned}
+}
+\]
+
+\noindent
+όπου:
+
+\[
+r=\frac{k}{h^2}
+=\frac{0.001}{0.1^2}
+=0.1\leq\frac14.
+\]
+
+\vspace{1.5em}
+\noindent
+\textbf{\small Οριακές Συνθήκες Neumann}
+
+\vspace{1em}
+\noindent
+Εφαρμόζουμε Centered Difference
+στις τέσσερις πλευρές του πλέγματος.
+
+\medskip
+\noindent
+\textit{Αριστερή πλευρά ($i=0$)}
+
+\[
+u_{0,m}^{j+1}
+=u_{0,m}^{j}
++r\Big(
+2u_{1,m}^{j}
++u_{0,m-1}^{j}
++u_{0,m+1}^{j}
+-4u_{0,m}^{j}
+\Big)
+\]
+
+\noindent
+\textit{Δεξιά πλευρά ($i=N_x-1$)}
+
+\[
+u_{N_x-1,m}^{j+1}
+=u_{N_x-1,m}^{j}
++r\Big(
+2u_{N_x-2,m}^{j}
++u_{N_x-1,m-1}^{j}
++u_{N_x-1,m+1}^{j}
+-4u_{N_x-1,m}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+\textit{Κάτω πλευρά ($m=0$)}
+
+\[
+u_{i,0}^{j+1}=u_{i,0}^{j}
++r\Big(
+u_{i-1,0}^{j}
++u_{i+1,0}^{j}
++2u_{i,1}^{j}
+-4u_{i,0}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+\textit{Άνω πλευρά ($m=N_y-1$)}
+
+\[
+u_{i,N_y-1}^{j+1}
+=u_{i,N_y-1}^{j}
++r\Big(
+u_{i-1,N_y-1}^{j}
++u_{i+1,N_y-1}^{j}
++2u_{i,N_y-2}^{j}
+-4u_{i,N_y-1}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+\textbf{\small Γωνίες του Πλέγματος}
+
+\vspace{1em}
+\noindent
+\textit{Κάτω αριστερή γωνία
+$(i,m)=(0,0)$}
+
+\[
+u_{0,0}^{j+1}
+=u_{0,0}^{j}
++2r\Big(
+u_{1,0}^{j}
++u_{0,1}^{j}
+-2u_{0,0}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+\textit{Κάτω δεξιά γωνία
+$(i,m)=(N_x-1,0)$}
+
+\[
+u_{N_x-1,0}^{j+1}
+=u_{N_x-1,0}^{j}
++2r\Big(
+u_{N_x-2,0}^{j}
++u_{N_x-1,1}^{j}
+-2u_{N_x-1,0}^{j}
+\Big)
+\]
+
+\newpage
+\noindent
+\textit{Άνω αριστερή γωνία
+$(i,m)=(0,N_y-1)$}
+
+\[
+u_{0,N_y-1}^{j+1}
+=u_{0,N_y-1}^{j}
++2r\Big(
+u_{1,N_y-1}^{j}
++u_{0,N_y-2}^{j}
+-2u_{0,N_y-1}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+\textit{Άνω δεξιά γωνία
+$(i,m)=(N_x-1,N_y-1)$}
+
+\[
+u_{N_x-1,N_y-1}^{j+1}
+=u_{N_x-1,N_y-1}^{j}
++2r\Big(
+u_{N_x-2,N_y-1}^{j}
++u_{N_x-1,N_y-2}^{j}
+-2u_{N_x-1,N_y-1}^{j}
+\Big)
+\]
+
+\vspace{2em}
+\noindent
+Για τα εσωτερικά σημεία προκύπτει:
+
+\[
+L_x=R_x=1,\qquad
+L_y=R_y=1,\qquad
+L_t=0,\quad R_t=1.
+\]
+
+
+
+% ======================================
+% Αρχικοποίηση
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)[:,None]}
+\codeline{y = np.arange(0,L+h/2,h)[None,:]}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = x.size}
+\codeline{Ny = y.size}
+\codeline{Nt = t.size}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/4}
+\codeline{}
+\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{}
+\codeline{u[:,:,0] = 20 + 40*(}
+\codeline[1]{np.cos(np.pi*x/L)*}
+\codeline[1]{np.cos(np.pi*y/L))}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)[:,None]}
+\codeline{m = np.arange(1,Ny-1)[None,:]}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{y = 0:h:L;}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Ny = numel(y);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/4);}
+\codeline{}
+\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{}
+\codeline{u(:,:,1) = 20 + 40*( ...}
+\codeline[1]{cos(pi*x/L).*cos(pi*y/L));}
+\codeline{}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{m = 2:Ny-1;}
+\end{minipage}
+
+\par\medskip
+
+% ======================================
+% Εσωτερικά σημεία και όρια x
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,m,j+1] = u[i,m,j] + r*(}
+\codeline[2]{u[i-1,m,j]+u[i+1,m,j]}
+\codeline[2]{+u[i,m-1,j]+u[i,m+1,j]}
+\codeline[2]{-4*u[i,m,j])}
+\codeline{}
+\codeline[1]{u[0,m,j+1] = u[0,m,j] + r*(}
+\codeline[2]{2*u[1,m,j]+u[0,m-1,j]}
+\codeline[2]{+u[0,m+1,j]-4*u[0,m,j])}
+\codeline{}
+\codeline[1]{u[-1,m,j+1] = u[-1,m,j] + r*(}
+\codeline[2]{2*u[-2,m,j]+u[-1,m-1,j]}
+\codeline[2]{+u[-1,m+1,j]-4*u[-1,m,j])}
+\codeline{}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,m,j+1) = u(i,m,j) + r*( ...}
+\codeline[2]{u(i-1,m,j)+u(i+1,m,j) + ...}
+\codeline[2]{u(i,m-1,j)+u(i,m+1,j) - ...}
+\codeline[2]{4*u(i,m,j));}
+\codeline{}
+\codeline[1]{u(1,m,j+1) = u(1,m,j) + r*( ...}
+\codeline[2]{2*u(2,m,j)+u(1,m-1,j) + ...}
+\codeline[2]{u(1,m+1,j)-4*u(1,m,j));}
+\codeline{}
+\codeline[1]{u(end,m,j+1) = u(end,m,j) + r*( ...}
+\codeline[2]{2*u(end-1,m,j) + ...}
+\codeline[2]{u(end,m-1,j)+u(end,m+1,j) - ...}
+\codeline[2]{4*u(end,m,j));}
+\end{minipage}
+
+\par\medskip
+
+% ======================================
+% Όρια y
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline[1]{u[i,0,j+1] = u[i,0,j] + r*(}
+\codeline[2]{u[i-1,0,j]+u[i+1,0,j]}
+\codeline[2]{+2*u[i,1,j]-4*u[i,0,j])}
+\codeline{}
+\codeline[1]{u[i,-1,j+1] = u[i,-1,j] + r*(}
+\codeline[2]{u[i-1,-1,j]+u[i+1,-1,j]}
+\codeline[2]{+2*u[i,-2,j]-4*u[i,-1,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline[1]{u(i,1,j+1) = u(i,1,j) + r*( ...}
+\codeline[2]{u(i-1,1,j)+u(i+1,1,j) + ...}
+\codeline[2]{2*u(i,2,j)-4*u(i,1,j));}
+\codeline{}
+\codeline[1]{u(i,end,j+1) = u(i,end,j) + r*( ...}
+\codeline[2]{u(i-1,end,j)+u(i+1,end,j) + ...}
+\codeline[2]{2*u(i,end-1,j)-4*u(i,end,j));}
+\end{minipage}
+
+\par\medskip
+
+% ======================================
+% Γωνίες
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline[1]{u[0,0,j+1] = u[0,0,j] + 2*r*(}
+\codeline[2]{u[1,0,j]+u[0,1,j]-2*u[0,0,j])}
+\codeline{}
+\codeline[1]{u[-1,0,j+1] = u[-1,0,j] + 2*r*(}
+\codeline[2]{u[-2,0,j]+u[-1,1,j]}
+\codeline[2]{-2*u[-1,0,j])}
+\codeline{}
+\codeline[1]{u[0,-1,j+1] = u[0,-1,j] + 2*r*(}
+\codeline[2]{u[1,-1,j]+u[0,-2,j]}
+\codeline[2]{-2*u[0,-1,j])}
+\codeline{}
+\codeline[1]{u[-1,-1,j+1] = u[-1,-1,j] + 2*r*(}
+\codeline[2]{u[-2,-1,j]+u[-1,-2,j]}
+\codeline[2]{-2*u[-1,-1,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline[1]{u(1,1,j+1) = u(1,1,j) + 2*r*( ...}
+\codeline[2]{u(2,1,j)+u(1,2,j)-2*u(1,1,j));}
+\codeline{}
+\codeline[1]{u(end,1,j+1) = u(end,1,j) + 2*r*( ...}
+\codeline[2]{u(end-1,1,j)+u(end,2,j) - ...}
+\codeline[2]{2*u(end,1,j));}
+\codeline{}
+\codeline[1]{u(1,end,j+1) = u(1,end,j) + 2*r*( ...}
+\codeline[2]{u(2,end,j)+u(1,end-1,j) - ...}
+\codeline[2]{2*u(1,end,j));}
+\codeline{}
+\codeline[1]{u(end,end,j+1) = u(end,end,j) + 2*r*( ...}
+\codeline[2]{u(end-1,end,j)+u(end,end-1,j) - ...}
+\codeline[2]{2*u(end,end,j));}
+\codeline{}
+\codeline{end}
+\end{minipage}
+
+\end{examplebox}
+
+
+
+
+\newpage
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 15.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2 u}{\partial x^2}
++
+\frac{\partial^2 u}{\partial y^2},
+\qquad
+0\leq x\leq L,\quad 0\leq y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+40\cos\left(\frac{\pi x}{L}\right)
+\cos\left(\frac{\pi y}{L}\right).
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,y,t)=0,
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=0,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$. Να υπολογιστεί η χρονική
+εξέλιξη της λύσης με τη μέθοδο FTCS,
+χρησιμοποιώντας Forward και Backward Difference
+στις οριακές συνθήκες.
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[
+    >=Stealth,
+    scale=0.78,
+    every node/.style={font=\small}
+]
+
+% Χρώματα
+\colorlet{boundaryblue}{blue!80!black}
+
+% Υπολογιστικό πεδίο
+\fill[blue!6] (0,0) rectangle (5,5);
+
+% Εσωτερικό πλέγμα
+\foreach \i in {0,...,5}{
+    \draw[gray!35] (\i,0) -- (\i,5);
+}
+
+\foreach \m in {0,...,5}{
+    \draw[gray!35] (0,\m) -- (5,\m);
+}
+
+% Όρια υπολογιστικού πεδίου
+\draw[boundaryblue,very thick]
+(0,0) rectangle (5,5);
+
+% Εσωτερικά σημεία
+\foreach \i in {1,...,4}{
+    \foreach \m in {1,...,4}{
+        \fill[black] (\i,\m) circle (2.3pt);
+    }
+}
+
+% Οριακά σημεία
+\foreach \i in {0,...,5}{
+    \fill[boundaryblue] (\i,0) circle (2.7pt);
+    \fill[boundaryblue] (\i,5) circle (2.7pt);
+}
+
+\foreach \m in {1,...,4}{
+    \fill[boundaryblue] (0,\m) circle (2.7pt);
+    \fill[boundaryblue] (5,\m) circle (2.7pt);
+}
+
+% Άξονες
+\draw[->,thick] (-2.2,-1.6) -- (6.8,-1.6)
+node[right] {$x$};
+
+\draw[->,thick] (-2.2,-1.6) -- (-2.2,6.8)
+node[above] {$y$};
+
+% Συντεταγμένες γωνιών
+\node[anchor=north east]
+at (-0.12,-0.10) {$(0,0)$};
+
+\node[anchor=north west]
+at (5.12,-0.10) {$(L,0)$};
+
+\node[anchor=south east]
+at (-0.12,5.12) {$(0,L)$};
+
+\node[anchor=south west]
+at (5.12,5.12) {$(L,L)$};
+
+% Οριακές συνθήκες Neumann
+\node[boundaryblue,rotate=90]
+at (-0.65,2.5)
+{$\displaystyle\frac{\partial u}{\partial x}(0,y,t)=0$};
+
+\node[boundaryblue,rotate=90]
+at (5.65,2.5)
+{$\displaystyle\frac{\partial u}{\partial x}(L,y,t)=0$};
+
+\node[boundaryblue]
+at (2.5,-0.65)
+{$\displaystyle\frac{\partial u}{\partial y}(x,0,t)=0$};
+
+\node[boundaryblue]
+at (2.5,5.65)
+{$\displaystyle\frac{\partial u}{\partial y}(x,L,t)=0$};
+
+% Forward Difference
+\draw[->,red!80!black,thick]
+(0,2) -- (0.9,2);
+
+\draw[->,red!80!black,thick]
+(2,0) -- (2,0.9);
+
+% Backward Difference
+\draw[->,red!80!black,thick]
+(5,3) -- (4.1,3);
+
+\draw[->,red!80!black,thick]
+(3,5) -- (3,4.1);
+
+\end{tikzpicture}
+\end{center}
+
+
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Ο τύπος FTCS στα εσωτερικά σημεία είναι:
+
+\[
+\boxed{
+\begin{aligned}
+u_{i,m}^{j+1}
+&=u_{i,m}^{j}
++r\Big(
+u_{i-1,m}^{j}
++u_{i+1,m}^{j}\\
+&\qquad
++u_{i,m-1}^{j}
++u_{i,m+1}^{j}
+-4u_{i,m}^{j}
+\Big)
+\end{aligned}
+}
+\]
+
+\noindent
+όπου:
+
+\[
+r=\frac{k}{h^2}
+=\frac{0.001}{0.1^2}
+=0.1\leq\frac14.
+\]
+
+\newpage
+\noindent
+\textbf{\small Οριακές Συνθήκες Neumann}
+
+\vspace{1em}
+\noindent
+Εφαρμόζουμε Forward Difference στην αριστερή
+και κάτω πλευρά και Backward Difference
+στη δεξιά και άνω πλευρά του πλέγματος.
+
+\vspace{1em}
+\noindent
+\textit{Αριστερή πλευρά ($i=0$) -- Forward Difference}
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)
+\approx
+\frac{u_{1,m}^{j+1}-u_{0,m}^{j+1}}{h}
+=0 \qquad \longrightarrow \qquad  \boxed{
+u_{0,m}^{j+1}=u_{1,m}^{j+1}
+}
+\]
+
+\vspace{1em}
+\noindent
+\textit{Δεξιά πλευρά ($i=N_x-1$) -- Backward Difference}
+
+\[
+\frac{\partial u}{\partial x}(L,y,t)
+\approx
+\frac{
+u_{N_x-1,m}^{j+1}
+-u_{N_x-2,m}^{j+1}
+}{h}
+=0
+\qquad \longrightarrow \qquad
+\boxed{
+u_{N_x-1,m}^{j+1}
+=u_{N_x-2,m}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+\textit{Κάτω πλευρά ($m=0$) -- Forward Difference}
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)
+\approx
+\frac{u_{i,1}^{j+1}-u_{i,0}^{j+1}}{h}
+=0
+\qquad \longrightarrow \qquad
+\boxed{
+u_{i,0}^{j+1}=u_{i,1}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+\textit{Άνω πλευρά ($m=N_y-1$) -- Backward Difference}
+
+\[
+\frac{\partial u}{\partial y}(x,L,t)
+\approx
+\frac{
+u_{i,N_y-1}^{j+1}
+-u_{i,N_y-2}^{j+1}
+}{h}
+=0
+\qquad \longrightarrow \qquad
+\boxed{
+u_{i,N_y-1}^{j+1}
+=u_{i,N_y-2}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+\textbf{\small Γωνίες του Πλέγματος}
+
+\vspace{1em}
+\noindent
+Στις γωνίες εφαρμόζονται ταυτόχρονα
+οι αντίστοιχες οριακές συνθήκες Neumann
+κατά τις διευθύνσεις $x$ και $y$.
+
+\vspace{1em}
+\noindent
+\textit{Κάτω αριστερή γωνία
+$(i,m)=(0,0)$}
+
+\[
+u_{0,0}^{j+1}
+=u_{1,0}^{j+1}
+=u_{1,1}^{j+1}
+\qquad \longrightarrow \qquad
+\boxed{
+u_{0,0}^{j+1}=u_{1,1}^{j+1}
+}
+\]
+
+
+\noindent
+\textit{Κάτω δεξιά γωνία
+$(i,m)=(N_x-1,0)$}
+
+\[
+\boxed{
+u_{N_x-1,0}^{j+1}
+=u_{N_x-2,1}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+\textit{Άνω αριστερή γωνία
+$(i,m)=(0,N_y-1)$}
+
+\[
+\boxed{
+u_{0,N_y-1}^{j+1}
+=u_{1,N_y-2}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+\textit{Άνω δεξιά γωνία
+$(i,m)=(N_x-1,N_y-1)$}
+
+\[
+\boxed{
+u_{N_x-1,N_y-1}^{j+1}
+=u_{N_x-2,N_y-2}^{j+1}
+}
+\]
+
+\vspace{1.5em}
+\noindent
+Δεν απαιτείται ξεχωριστός υπολογισμός
+των γωνιών, καθώς οι τιμές τους προκύπτουν
+αυτόματα κατά την εφαρμογή των οριακών
+συνθηκών σε ολόκληρες τις πλευρές
+του πλέγματος.
+
+% ======================================
+% Αρχικοποίηση
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)[:,None]}
+\codeline{y = np.arange(0,L+h/2,h)[None,:]}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = x.size}
+\codeline{Ny = y.size}
+\codeline{Nt = t.size}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/4}
+\codeline{}
+\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{}
+\codeline{u[:,:,0] = 20 + 40*(}
+\codeline[1]{np.cos(np.pi*x/L)*}
+\codeline[1]{np.cos(np.pi*y/L))}
+\codeline{}
+\codeline{u[0,:,0] = u[1,:,0]}
+\codeline{u[-1,:,0] = u[-2,:,0]}
+\codeline{u[:,0,0] = u[:,1,0]}
+\codeline{u[:,-1,0] = u[:,-2,0]}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)[:,None]}
+\codeline{m = np.arange(1,Ny-1)[None,:]}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{y = 0:h:L;}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Ny = numel(y);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/4);}
+\codeline{}
+\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{}
+\codeline{u(:,:,1) = 20 + 40*( ...}
+\codeline[1]{cos(pi*x/L).*cos(pi*y/L));}
+\codeline{}
+\codeline{}
+\codeline{u(1,:,1) = u(2,:,1);}
+\codeline{u(end,:,1) = u(end-1,:,1);}
+\codeline{u(:,1,1) = u(:,2,1);}
+\codeline{u(:,end,1) = u(:,end-1,1);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{m = 2:Ny-1;}
+\end{minipage}
+
+\par\medskip
+
+% ======================================
+% Μέθοδος FTCS και οριακές συνθήκες
+% ======================================
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline{}
+\codeline[1]{u[i,m,j+1] = u[i,m,j] + r*(}
+\codeline[2]{u[i-1,m,j]+u[i+1,m,j]}
+\codeline[2]{+u[i,m-1,j]+u[i,m+1,j]}
+\codeline[2]{-4*u[i,m,j])}
+\codeline{}
+\codeline[1]{u[0,:,j+1] = u[1,:,j+1]}
+\codeline[1]{u[-1,:,j+1] = u[-2,:,j+1]}
+\codeline[1]{u[:,0,j+1] = u[:,1,j+1]}
+\codeline[1]{u[:,-1,j+1] = u[:,-2,j+1]}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline{}
+\codeline[1]{u(i,m,j+1) = u(i,m,j) + r*( ...}
+\codeline[2]{u(i-1,m,j)+u(i+1,m,j) + ...}
+\codeline[2]{u(i,m-1,j)+u(i,m+1,j) - ...}
+\codeline[2]{4*u(i,m,j));}
+\codeline{}
+\codeline[1]{u(1,:,j+1) = u(2,:,j+1);}
+\codeline[1]{u(end,:,j+1) = u(end-1,:,j+1);}
+\codeline[1]{u(:,1,j+1) = u(:,2,j+1);}
+\codeline[1]{u(:,end,j+1) = u(:,end-1,j+1);}
+\codeline{end}
+\end{minipage}
+
+\end{examplebox}
+
+
+
+
+
+
+
+\newpage
+
+
+\subsubsection{Ασκήσεις}
+
+\vspace{1em}
+\noindent
+\textbf{1.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+40\sin(\pi x)\sin(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=20,
+\qquad
+u(L,y,t)=20,
+\]
+
+\[
+u(x,0,t)=20,
+\qquad
+u(x,L,t)=20.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+
+\vspace{3em}
+\noindent
+\textbf{2.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+10+20x+10y
++30\sin(\pi x)\sin(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=10+10y,
+\qquad
+u(L,y,t)=30+10y,
+\]
+
+\[
+u(x,0,t)=10+20x,
+\qquad
+u(x,L,t)=20+20x.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\newpage
+\noindent
+\textbf{3.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1.5$, $T=0.06$, $h=0.15$
+και $k=0.003$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη στο εσωτερικό του πεδίου:
+
+\[
+u(x,y,0)=10.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=10+10y,
+\qquad
+u(L,y,t)=40+10y,
+\]
+
+\[
+u(x,0,t)=10+20x+f(x),
+\]
+
+\[
+u(x,L,t)=25+20x,
+\]
+
+\noindent
+όπου:
+
+\[
+f(x)=
+\begin{cases}
+20x, & 0\leq x\leq0.5,\\
+10(1.5-x), & 0.5<x\leq1.5.
+\end{cases}
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\vspace{2em}
+\noindent
+\textbf{4.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=2$, $T=0.08$, $h=0.2$
+και $k=0.004$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη στο εσωτερικό του πεδίου:
+
+\[
+u(x,y,0)=10.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=10+f(y),
+\qquad
+u(L,y,t)=30,
+\]
+
+\[
+u(x,0,t)=10+10x,
+\qquad
+u(x,L,t)=10+10x,
+\]
+
+\noindent
+όπου:
+
+\[
+f(y)=
+\begin{cases}
+20y, & 0\leq y\leq1,\\
+20(2-y), & 1<y\leq2.
+\end{cases}
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+
+
+
+\vspace{2em}
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=2$, $T=0.08$, $h=0.2$
+και $k=0.004$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)=
+\begin{cases}
+50, & 0.5\leq x\leq1.5
+\text{ και }0.5\leq y\leq1.5,\\[4pt]
+10, & \text{διαφορετικά}.
+\end{cases}
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=10,
+\qquad
+u(L,y,t)=10,
+\]
+
+\[
+u(x,0,t)=10,
+\qquad
+u(x,L,t)=10.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\vspace{3em}
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)=20.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=20,
+\qquad
+u(L,y,t)=20,
+\]
+
+\[
+u(x,0,t)=20,
+\qquad
+u(x,L,t)=20+10t\sin(\pi x).
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{7.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+30\sin(\pi x)\cos(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=10x,
+\qquad
+u(L,y,t)=0.
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=10,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=10.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες Neumann.
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\vspace{3em}
+\noindent
+\textbf{8.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=20+10x+10y+5x(1-x)y.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=20+10y,
+\qquad
+u(L,y,t)=30+10y.
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)
+=10+5x(1-x),
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,L,t)
+=10+5x(1-x).
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες Neumann.
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{9.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=2$, $T=0.3$, $h=0.2$
+και $k=0.005$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+5x+3y+2x^2+y^2+xy.
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=5+y,
+\qquad
+\frac{\partial u}{\partial x}(L,y,t)=13+y.
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=3+x,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=7+x.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$,
+χρησιμοποιώντας Centered Difference
+σε όλες τις οριακές συνθήκες Neumann.
+
+
+
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\vspace{2em}
+\noindent
+\textbf{10.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=2$, $T=0.3$, $h=0.2$
+και $k=0.005$.
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2}
++
+\frac{\partial^2u}{\partial y^2},
+\qquad
+0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)
+=
+20+5x+3y+2x^2+y^2+xy.
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=5+y,
+\qquad
+\frac{\partial u}{\partial x}(L,y,t)=13+y.
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=3+x,
+\qquad
+\frac{\partial u}{\partial y}(x,L,t)=7+x.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της
+θερμοκρασίας στη χρονική στιγμή $t=T$,
+χρησιμοποιώντας Forward Difference στην
+αριστερή και κάτω πλευρά και Backward Difference
+στη δεξιά και άνω πλευρά του πλέγματος.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+
+
+
+
+\subsection{Μέθοδος FTCS σε Μορφή Πινάκων}
+
+\noindent
+Για τη μονοδιάστατη εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+\frac{\partial^2u}{\partial x^2},
+\]
+
+\noindent
+η μέθοδος FTCS γράφεται:
+
+\[
+u_i^{j+1}
+=
+ru_{i-1}^j
++(1-2r)u_i^j
++ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}.
+\]
+
+\vspace{1em}
+\noindent
+Η σχέση αυτή εφαρμόζεται σε κάθε
+εσωτερικό σημείο του χωρικού πλέγματος.
+Μπορούμε να συγκεντρώσουμε όλες τις
+εξισώσεις σε ένα σύστημα πινάκων,
+χωρίς να μεταβάλουμε την αριθμητική μέθοδο.
+
+\vspace{2em}
+\noindent
+\textbf{1. Κατασκευή του συστήματος FTCS}
+
+\medskip
+\noindent
+Έστω χωροχρονικό πλέγμα με $N_x=5$
+χωρικά σημεία και $N_t=6$ χρονικά σημεία,
+αριθμημένα ως:
+
+\[
+i=0,1,2,3,4,
+\qquad
+j=0,1,2,3,4,5.
+\]
+
+\vspace{1em}
+\noindent
+Τα εσωτερικά χωρικά σημεία είναι
+$i=1,2,3$, ενώ τα $i=0$ και $i=4$
+αντιστοιχούν στις οριακές συνθήκες
+Dirichlet. Εφαρμόζοντας τη μέθοδο FTCS στα
+τρία εσωτερικά σημεία, προκύπτουν:
+
+\[
+\begin{aligned}
+u_1^{j+1}
+&=ru_0^j+(1-2r)u_1^j+ru_2^j,\\[6pt]
+u_2^{j+1}
+&=ru_1^j+(1-2r)u_2^j+ru_3^j,\\[6pt]
+u_3^{j+1}
+&=ru_2^j+(1-2r)u_3^j+ru_4^j.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, έχουμε τρεις εξισώσεις
+για τις τρεις εσωτερικές τιμές
+του επόμενου χρονικού βήματος.
+Οι οριακές τιμές $u_0^j$ και
+$u_4^j$ θεωρούνται γνωστές.
+
+
+
+\vspace{1.5em}
+
+\begin{center}
+\begin{tikzpicture}[
+    x=1.4cm,
+    y=1.1cm,
+    cell/.style={
+        minimum width=1.3cm,
+        minimum height=1cm,
+        rounded corners=3pt,
+        font=\large
+    }
+]
+
+% Time indices
+\foreach \j in {0,...,5}{
+    \node at (\j,0.9) {$j=\j$};
+}
+
+% Space indices
+\foreach \i in {0,...,4}{
+    \node at (-1,-\i) {$i=\i$};
+}
+
+% Solution matrix
+\foreach \i in {0,...,4}{
+    \foreach \j in {0,...,5}{
+
+        \ifnum\i=0
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\i=4
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j=0
+            \node[cell,fill=blue!12,text=blue!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j=1
+            \node[cell,fill=green!15,text=green!50!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else
+            \node[cell,fill=gray!10,text=gray]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \fi\fi\fi\fi
+    }
+}
+
+% Blue border around first column (j=0)
+\draw[
+    blue,
+    very thick,
+    rounded corners=4pt
+]
+(-0.51,0.51) rectangle (0.51,-4.51);
+
+% Legend
+\node[text=red!80!black,font=\small] at (0,-5.2) {
+    $\bullet$ Οριακές συνθήκες
+};
+
+\node[text=blue!80!black,font=\small] at (2.5,-5.2) {
+    $\bullet$ Αρχικές συνθήκες
+};
+
+\node[text=green!50!black,font=\small] at (5,-5.2) {
+    $\bullet$ Νέες τιμές
+};
+
+\end{tikzpicture}
+\end{center}
+
+
+\newpage
+
+
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{2. Διατύπωση σε μορφή πινάκων}
+
+\medskip
+\noindent
+Συγκεντρώνουμε τις εσωτερικές τιμές
+(interior) του επόμενου χρονικού
+βήματος και όλες τις χωρικές τιμές
+(full) του προηγούμενου στα διανύσματα:
+
+\[
+\textcolor{blue}{
+\mathbf{u}_{\mathrm{full}}^j
+=
+\begin{pmatrix}
+u_0^j\\
+u_1^j\\
+u_2^j\\
+u_3^j\\
+u_4^j
+\end{pmatrix}_{5\times1}
+}
+\qquad
+\textcolor{green!50!black}{
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\begin{pmatrix}
+u_1^{j+1}\\
+u_2^{j+1}\\
+u_3^{j+1}
+\end{pmatrix}_{3\times1}
+}
+\]
+
+\vspace{1em}
+\noindent
+Οι τρεις εξισώσεις FTCS γράφονται:
+
+\begin{equation}
+\boxed{
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\widetilde{A}\mathbf{u}_{\mathrm{full}}^j
+}
+\end{equation}
+
+\vspace{1em}
+\noindent
+Ο πίνακας $\widetilde{A}$ περιλαμβάνει
+τους συντελεστές όλων των χωρικών τιμών,
+συμπεριλαμβανομένων των δύο οριακών.
+Για $N_x=5$, ο πίνακας είναι:
+
+\[
+\widetilde{A}
+=
+\begin{pmatrix}
+r&1-2r&r&0&0\\
+0&r&1-2r&r&0\\
+0&0&r&1-2r&r
+\end{pmatrix}_{3\times5}.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, η σχέση σε μορφή πινάκων
+γράφεται αναλυτικά:
+
+\[
+\underbrace{
+\begin{pmatrix}
+u_1^{j+1}\\
+u_2^{j+1}\\
+u_3^{j+1}
+\end{pmatrix}
+}_{3\times1}
+=
+\underbrace{
+\begin{pmatrix}
+r&1-2r&r&0&0\\
+0&r&1-2r&r&0\\
+0&0&r&1-2r&r
+\end{pmatrix}
+}_{3\times5}
+\underbrace{
+\begin{pmatrix}
+u_0^j\\
+u_1^j\\
+u_2^j\\
+u_3^j\\
+u_4^j
+\end{pmatrix}
+}_{5\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Κάθε γραμμή του πίνακα αντιστοιχεί
+σε ένα εσωτερικό σημείο του πλέγματος.
+Για παράδειγμα, η πρώτη γραμμή δίνει:
+
+\[
+\begin{aligned}
+u_1^{j+1}
+&=
+\begin{pmatrix}
+r&1-2r&r&0&0
+\end{pmatrix}
+\mathbf{u}_{\mathrm{full}}^j\\[6pt]
+&=ru_0^j+(1-2r)u_1^j+ru_2^j.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Παρατηρούμε ότι οι συντελεστές
+$r$, $1-2r$, $r$ μετακινούνται
+κατά μία στήλη σε κάθε επόμενη
+γραμμή, ακολουθώντας τα γειτονικά
+χωρικά σημεία της FTCS.
+Επομένως, η μορφή πινάκων αποτελεί
+μια διαφορετική αναπαράσταση
+της ίδιας αριθμητικής μεθόδου.
+
+\vspace{2em}
+\noindent
+\textbf{3. Διαχωρισμός των οριακών συνθηκών}
+
+\medskip
+\noindent
+Στον πίνακα $\widetilde{A}$ διαστάσεων
+$3\times5$, η πρώτη και η τελευταία
+στήλη αντιστοιχούν στις γνωστές
+οριακές τιμές $u_0^j$ και $u_4^j$.
+
+\[
+\widetilde{A}
+=
+\left(
+\begin{array}{c|ccc|c}
+\color{red}{r}&1-2r&r&0&\color{red}{0}\\
+\color{red}{0}&r&1-2r&r&\color{red}{0}\\
+\color{red}{0}&0&r&1-2r&\color{red}{r}
+\end{array}
+\right).
+\]
+
+\vspace{1em}
+\noindent
+Αν διαχωρίσουμε αυτές τις δύο
+στήλες, οι υπόλοιπες τρεις
+σχηματίζουν τον τετραγωνικό
+τριδιαγώνιο πίνακα:
+
+\[
+\boxed{
+A=
+\begin{pmatrix}
+1-2r&r&0\\
+r&1-2r&r\\
+0&r&1-2r
+\end{pmatrix}_{3\times3}
+}
+\]
+
+\vspace{1em}
+\noindent
+Οι όροι που προέρχονται από
+τις οριακές συνθήκες συγκεντρώνονται
+στο διάνυσμα:
+
+\[
+\mathbf{b}^j
+=
+\begin{pmatrix}
+r\\
+0\\
+0
+\end{pmatrix}u_0^j
++
+\begin{pmatrix}
+0\\
+0\\
+r
+\end{pmatrix}u_4^j.
+\]
+
+\[
+\boxed{
+\mathbf{b}^j
+=
+\begin{pmatrix}
+ru_0^j\\
+0\\
+ru_4^j
+\end{pmatrix}_{3\times1}
+}
+\]
+
+\vspace{2em}
+\noindent
+Επομένως, το σύστημα γράφεται:
+
+\begin{equation}
+\boxed{
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+A\mathbf{u}_{\mathrm{int}}^j
++
+\mathbf{b}^j
+}
+\end{equation}
+
+\vspace{1em}
+\noindent
+ή αναλυτικά:
+
+\[
+\underbrace{
+\begin{pmatrix}
+u_1^{j+1}\\
+u_2^{j+1}\\
+u_3^{j+1}
+\end{pmatrix}
+}_{3\times1}
+=
+\underbrace{
+\begin{pmatrix}
+1-2r&r&0\\
+r&1-2r&r\\
+0&r&1-2r
+\end{pmatrix}
+}_{3\times3}
+\underbrace{
+\begin{pmatrix}
+u_1^j\\
+u_2^j\\
+u_3^j
+\end{pmatrix}
+}_{3\times1}
++
+\underbrace{
+\begin{pmatrix}
+ru_0^j\\
+0\\
+ru_4^j
+\end{pmatrix}
+}_{3\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Ο διαχωρισμός αυτός δεν αλλάζει
+τη μέθοδο FTCS. Οι δύο μορφές
+είναι μαθηματικά ισοδύναμες:
+
+\[
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\widetilde{A}\mathbf{u}_{\mathrm{full}}^j
+\quad\Longleftrightarrow\quad
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+A\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}^j.
+\]
+
+\vspace{2em}
+\noindent
+\textbf{4. Χρονική εξέλιξη της λύσης}
+
+\medskip
+\noindent
+Οι τιμές της συνάρτησης $u$ αποθηκεύονται
+σε έναν πίνακα διαστάσεων $N_x\times N_t$,
+όπου κάθε γραμμή αντιστοιχεί σε ένα
+χωρικό σημείο $i$ και κάθε στήλη
+σε ένα χρονικό σημείο $j$.
+
+\medskip
+\noindent
+Σε κάθε χρονικό βήμα χρησιμοποιούμε
+τις γνωστές τιμές της στήλης $j$
+για να υπολογίσουμε τις εσωτερικές
+τιμές της στήλης $j+1$.
+
+\medskip
+\noindent
+Για παράδειγμα, η μετάβαση από
+το χρονικό βήμα $j=1$ στο $j=2$
+παρουσιάζεται στο ακόλουθο διάγραμμα.
+
+\vspace{1em}
+
+\begin{center}
+\begin{tikzpicture}[
+    x=1.4cm,
+    y=1.1cm,
+    cell/.style={
+        minimum width=1.3cm,
+        minimum height=1cm,
+        rounded corners=3pt,
+        font=\large
+    }
+]
+
+% Time indices
+\foreach \j in {0,...,5}{
+    \node at (\j,0.9) {$j=\j$};
+}
+
+% Space indices
+\foreach \i in {0,...,4}{
+    \node at (-1,-\i) {$i=\i$};
+}
+
+% Solution matrix
+\foreach \i in {0,...,4}{
+    \foreach \j in {0,...,5}{
+
+        \ifnum\i=0
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\i=4
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j<2
+            \node[cell,fill=blue!12,text=blue!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j=2
+            \node[cell,fill=green!15,text=green!50!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else
+            \node[cell,fill=gray!10,text=gray]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \fi\fi\fi\fi
+    }
+}
+
+% Previous time step
+\draw[
+    blue,
+    very thick,
+    rounded corners=4pt
+]
+(0.49,0.49) rectangle (1.51,-4.49);
+
+% Next time step
+\draw[
+    green!60!black,
+    very thick,
+    rounded corners=4pt
+]
+(1.49,-0.51) rectangle (2.51,-3.49);
+
+% Time evolution arrow
+\draw[
+    -{Stealth[length=3mm]},
+    thick
+]
+(1,1.25) -- (1,1.65) -- (2,1.65) -- (2,1.25);
+
+\node at (1.5,2.05) {
+    $j=1\longrightarrow j+1=2$
+};
+
+% Matrix FTCS equation
+\node[font=\large] at (2.5,-5.2) {
+    $\mathbf{u}_{\mathrm{int}}^{2}
+    =
+    A\mathbf{u}_{\mathrm{int}}^{1}
+    +
+    \mathbf{b}^{1}$
+};
+
+% Legend
+\node[text=red!80!black,font=\small] at (0,-6) {
+    $\bullet$ Οριακές τιμές
+};
+
+\node[text=blue!80!black,font=\small] at (2.5,-6) {
+    $\bullet$ Γνωστές τιμές
+};
+
+\node[text=green!50!black,font=\small] at (5,-6) {
+    $\bullet$ Νέες τιμές
+};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{1em}
+\noindent
+Το μπλε περίγραμμα περιλαμβάνει όλες
+τις γνωστές χωρικές τιμές του χρονικού
+βήματος $j=1$, ενώ το πράσινο περίγραμμα
+περιλαμβάνει τις τρεις εσωτερικές
+τιμές που υπολογίζονται στο χρονικό
+βήμα $j=2$.
+
+\medskip
+\noindent
+Στη μορφή
+$\mathbf{u}_{\mathrm{int}}^{j+1}
+=A\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}^j$,
+οι εσωτερικές τιμές της μπλε στήλης
+πολλαπλασιάζονται με τον πίνακα $A$,
+ενώ οι δύο οριακές τιμές συνεισφέρουν
+μέσω του διανύσματος $\mathbf{b}^j$.
+
+\vspace{1em}
+\noindent
+Για $N_t=6$, η διαδικασία επαναλαμβάνεται
+$N_t-1=5$ φορές:
+
+\[
+\begin{aligned}
+\mathbf{u}_{\mathrm{int}}^1
+&=A\mathbf{u}_{\mathrm{int}}^0+\mathbf{b}^0,\\[6pt]
+\mathbf{u}_{\mathrm{int}}^2
+&=A\mathbf{u}_{\mathrm{int}}^1+\mathbf{b}^1,\\[6pt]
+\mathbf{u}_{\mathrm{int}}^3
+&=A\mathbf{u}_{\mathrm{int}}^2+\mathbf{b}^2,\\[6pt]
+\mathbf{u}_{\mathrm{int}}^4
+&=A\mathbf{u}_{\mathrm{int}}^3+\mathbf{b}^3,\\[6pt]
+\mathbf{u}_{\mathrm{int}}^5
+&=A\mathbf{u}_{\mathrm{int}}^4+\mathbf{b}^4.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Ο πίνακας $A$ παραμένει σταθερός
+σε όλα τα χρονικά βήματα, ενώ
+το διάνυσμα $\mathbf{b}^j$ μεταβάλλεται
+μόνο εάν οι οριακές συνθήκες
+εξαρτώνται από τον χρόνο.
+
+\vspace{2em}
+\noindent
+\textbf{5. Γενίκευση για $N_x$ χωρικά σημεία}
+
+\medskip
+\noindent
+Για οποιοδήποτε χωρικό πλέγμα
+με $N_x$ σημεία και οριακές
+συνθήκες Dirichlet, η μέθοδος
+FTCS σε μορφή πινάκων γράφεται:
+
+\vspace{1em}
+
+\[
+\resizebox{\linewidth}{!}{$
+\displaystyle
+\underbrace{
+\begin{pmatrix}
+u_1^{j+1}\\
+u_2^{j+1}\\
+\vdots\\
+u_{N_x-2}^{j+1}
+\end{pmatrix}
+}_{(N_x-2)\times1}
+=
+\underbrace{
+\begin{pmatrix}
+1-2r & r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & r & 1-2r
+\end{pmatrix}
+}_{(N_x-2)\times(N_x-2)}
+\underbrace{
+\begin{pmatrix}
+u_1^j\\
+u_2^j\\
+\vdots\\
+u_{N_x-2}^j
+\end{pmatrix}
+}_{(N_x-2)\times1}
++
+\underbrace{
+\begin{pmatrix}
+ru_0^j\\
+0\\
+\vdots\\
+ru_{N_x-1}^j
+\end{pmatrix}
+}_{(N_x-2)\times1}
+$}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{Σημείωση:}
+Προτιμάμε τη δεύτερη μορφή, καθώς
+ο πίνακας $A$ είναι τετραγωνικός
+και τριδιαγώνιος, με:
+
+\[
+\begin{aligned}
+\text{Άνω διαγώνιος:}\quad &r,\\
+\text{Κύρια διαγώνιος:}\quad &1-2r,\\
+\text{Κάτω διαγώνιος:}\quad &r.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Η δεύτερη μορφή προτιμάται συχνά
+στον προγραμματισμό, καθώς η
+τριδιαγώνια δομή επιτρέπει την
+εύκολη και αποδοτική κατασκευή
+και αποθήκευση του πίνακα $A$,
+ενώ οι γνωστές οριακές τιμές
+αντιμετωπίζονται ξεχωριστά.
+
+\vspace{1em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+\begin{verbatim}
+N = Nx-2
+e = np.ones(N)
+A = diags(
+    [r*e, (1-2*r)*e, r*e],
+    [-1, 0, 1],
+    format='csr')
+\end{verbatim}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+\begin{verbatim}
+N = Nx-2;
+e = ones(N,1);
+A = spdiags( ...
+    [r*e, (1-2*r)*e, r*e], ...
+    -1:1, N, N);
+\end{verbatim}
+\end{minipage}
+
+
+
+
+\newpage
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 14.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+40x+30\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=20,\qquad u(1,t)=60.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος FTCS γράφεται:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}=0.1.
+\]
+
+\vspace{1em}
+\noindent
+Σε μορφή πινάκων:
+
+\[
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+A\mathbf{u}_{\mathrm{int}}^j
++
+\mathbf{b}^j
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1-2r & r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & r & 1-2r
+\end{pmatrix}
+\qquad
+\mathbf{b}
+=r
+\begin{pmatrix}
+20\\
+0\\
+\vdots\\
+0\\
+60
+\end{pmatrix}
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Ο αριθμός των εσωτερικών χωρικών σημείων είναι:
+
+\[
+N=N_x-2=9.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{9\times9},
+\qquad
+\mathbf{b}\in\mathbb{R}^{9\times1},
+\qquad
+\mathbf{u}_{\mathrm{int}}^{j}
+\in\mathbb{R}^{9\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες είναι σταθερές
+στον χρόνο, το διάνυσμα $\mathbf{b}$
+υπολογίζεται μία φορά, πριν από
+τη χρονική επανάληψη.
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u[:,0] = (20+40*x+}
+\codeline[1]{30*np.sin(np.pi*x))}
+\codeline{}
+\codeline{u[0,:] = 20}
+\codeline{u[-1,:] = 60}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[r*e,(1-2*r)*e,r*e],}
+\codeline[1]{[-1,0,1],format='csr')}
+\codeline{}
+\codeline{b = np.zeros(N)}
+\codeline{b[0] = r*20}
+\codeline{b[-1] = r*60}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/2);}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{u(:,1) = 20+40*x+ ...}
+\codeline[1]{30*sin(pi*x);}
+\codeline{}
+\codeline{u(1,:) = 20;}
+\codeline{u(end,:) = 60;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
+\codeline[1]{-1:1,N,N);}
+\codeline{}
+\codeline{b = zeros(N,1);}
+\codeline{b(1) = r*20;}
+\codeline{b(end) = r*60;}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Παρατήρηση:}
+Στην Python, το slicing είναι συνήθως
+αποδοτικότερο από το vectorized indexing,
+καθώς επιστρέφει views αντί για copies
+κατά την ανάγνωση των δεδομένων.
+Στη MATLAB, οι δύο προσεγγίσεις μπορούν
+να παρουσιάζουν συγκρίσιμη απόδοση
+για συνεχόμενους δείκτες.
+Εναλλακτικά, μπορούμε να γράψουμε:
+
+\vspace{1em}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[1:Nx-1,j+1] =}
+\codeline[2]{A@u[1:Nx-1,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(2:Nx-1,j+1) = ...}
+\codeline[2]{A*u(2:Nx-1,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 15.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS:
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+40x+30\sin(\pi x)
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες
+οριακές συνθήκες Dirichlet:
+
+\[
+\begin{aligned}
+u(0,t)&=20+10\sin(20\pi t),\\
+u(1,t)&=60+100t.
+\end{aligned}
+\]
+
+\noindent
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$.
+
+\vspace{2em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\vspace{1em}
+\noindent
+Η μέθοδος FTCS γράφεται:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}=0.1.
+\]
+
+\vspace{1em}
+\noindent
+Σε μορφή πινάκων:
+
+\[
+\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+A\mathbf{u}_{\mathrm{int}}^{j}
++
+\mathbf{b}^{j}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1-2r & r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & r & 1-2r
+\end{pmatrix}
+\quad
+\mathbf{b}^{j}
+=r
+\begin{pmatrix}
+20+10\sin(20\pi t_j)\\
+0\\
+\vdots\\
+0\\
+60+100t_j
+\end{pmatrix},
+\quad t_j=jk.
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Ο αριθμός των εσωτερικών χωρικών σημείων είναι:
+
+\[
+N=N_x-2=9.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{9\times9},
+\qquad
+\mathbf{b}^{j}\in\mathbb{R}^{9\times1},
+\qquad
+\mathbf{u}_{\mathrm{int}}^{j}
+\in\mathbb{R}^{9\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες μεταβάλλονται
+με τον χρόνο, το διάνυσμα $\mathbf{b}^{j}$
+υπολογίζεται σε κάθε χρονικό βήμα.
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u[:,0] = (20+40*x+}
+\codeline[1]{30*np.sin(np.pi*x))}
+\codeline{}
+\codeline{u[0,:] = (20+10*np.sin(}
+\codeline[1]{20*np.pi*t))}
+\codeline{u[-1,:] = 60+100*t}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[r*e,(1-2*r)*e,r*e],}
+\codeline[1]{[-1,0,1],format='csr')}
+\codeline{}
+\codeline{b = np.zeros(N)}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = r*u[0,j]}
+\codeline[1]{b[-1] = r*u[-1,j]}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/2);}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{u(:,1) = 20+40*x+ ...}
+\codeline[1]{30*sin(pi*x);}
+\codeline{}
+\codeline{u(1,:) = 20+10*sin( ...}
+\codeline[1]{20*pi*t);}
+\codeline{u(end,:) = 60+100*t;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
+\codeline[1]{-1:1,N,N);}
+\codeline{}
+\codeline{b = zeros(N,1);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = r*u(1,j);}
+\codeline[1]{b(end) = r*u(end,j);}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
+\codeline{end}
+
+\end{minipage}
+\end{examplebox}
+
+
+\newpage
+
+
+\subsubsection{Οριακές Συνθήκες Robin στη Matrix FTCS}
+
+\noindent
+Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\noindent
+Οι συνθήκες Robin συνδέουν τη χωρική παράγωγο
+με την τιμή της λύσης στα άκρα.
+Επομένως, οι οριακές τιμές δεν είναι γνωστές
+και πρέπει να υπολογίζονται μαζί με
+τα εσωτερικά σημεία.
+
+\vspace{2em}
+\noindent
+\textbf{1. Διακριτοποίηση της μεθόδου FTCS}
+
+\medskip
+\noindent
+Στα εσωτερικά σημεία εφαρμόζουμε
+τον γνωστό τύπο FTCS:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}.
+\]
+
+\noindent
+Στα δύο άκρα χρησιμοποιούμε Centered Difference
+και εισάγουμε εικονικά σημεία (ghost points).
+
+\vspace{1.5em}
+\noindent
+\textbf{Αριστερό άκρο ($i=0$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στην οριακή συνθήκη:
+
+\[
+\frac{u_1^j-u_{-1}^j}{2h}=u_0^j.
+\]
+
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\boxed{
+u_{-1}^j=u_1^j-2hu_0^j
+}
+\]
+
+\noindent
+Αντικαθιστούμε στον τύπο FTCS:
+
+\[
+\begin{aligned}
+u_0^{j+1}
+&=u_0^j+r(u_{-1}^j-2u_0^j+u_1^j)\\[6pt]
+&=u_0^j+r(u_1^j-2hu_0^j-2u_0^j+u_1^j)\\[6pt]
+&=u_0^j+2ru_1^j-2rhu_0^j-2ru_0^j.
+\end{aligned}
+\]
+
+\noindent
+Επομένως:
+
+\[
+\boxed{
+u_0^{j+1}
+=(1-2r-2rh)u_0^j+2ru_1^j
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{Δεξί άκρο ($i=N_x-1$)}
+
+\medskip
+\noindent
+Εφαρμόζουμε Centered Difference
+στην οριακή συνθήκη:
+
+\[
+\frac{u_{N_x}^j-u_{N_x-2}^j}{2h}
+=u_{N_x-1}^j.
+\]
+
+\noindent
+Λύνοντας ως προς το εικονικό σημείο:
+
+\[
+\boxed{
+u_{N_x}^j
+=u_{N_x-2}^j+2hu_{N_x-1}^j
+}
+\]
+
+\noindent
+Αντικαθιστούμε στον τύπο FTCS:
+
+\[
+\begin{aligned}
+u_{N_x-1}^{j+1}
+&=u_{N_x-1}^j+
+r(u_{N_x-2}^j-2u_{N_x-1}^j+u_{N_x}^j)\\[6pt]
+&=u_{N_x-1}^j+
+r(2u_{N_x-2}^j-2u_{N_x-1}^j
++2hu_{N_x-1}^j).
+\end{aligned}
+\]
+
+\noindent
+Επομένως:
+
+\[
+\boxed{
+u_{N_x-1}^{j+1}
+=2ru_{N_x-2}^j
++(1-2r+2rh)u_{N_x-1}^j
+}
+\]
+
+\vspace{2em}
+\noindent
+\textbf{2. Διατύπωση σε μορφή πινάκων}
+
+\medskip
+\noindent
+Συγκεντρώνουμε όλες τις χωρικές τιμές
+στο διάνυσμα:
+
+\[
+\mathbf{u}^{j}=
+\begin{pmatrix}
+u_0^j\\
+u_1^j\\
+\vdots\\
+u_{N_x-2}^j\\
+u_{N_x-1}^j
+\end{pmatrix}.
+\]
+
+\noindent
+Επομένως, η μέθοδος Matrix FTCS γράφεται:
+
+\[
+\boxed{
+\mathbf{u}^{j+1}=A\mathbf{u}^{j}
+}
+\]
+
+\noindent
+όπου ο πίνακας $A$ είναι:
+
+\[
+\boxed{
+A=
+\begin{pmatrix}
+1-2r-2rh & 2r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & 2r & 1-2r+2rh
+\end{pmatrix}
+}
+\]
+
+\noindent
+Παρατηρούμε ότι οι οριακές συνθήκες Robin
+τροποποιούν την πρώτη και την τελευταία
+γραμμή του πίνακα $A$, ενώ οι εσωτερικές
+γραμμές παραμένουν ίδιες.
+
+\vspace{1.5em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1.
+\]
+
+\noindent
+Επομένως, οι διαστάσεις είναι:
+
+\[
+A\in\mathbb{R}^{N_x\times N_x},
+\qquad
+\mathbf{u}^j\in\mathbb{R}^{N_x\times1}.
+\]
+
+\vspace{1.5em}
+\noindent
+\textbf{3. Παρατήρηση}
+
+\medskip
+\noindent
+Σε αντίθεση με τις συνθήκες Dirichlet,
+οι οριακές τιμές περιλαμβάνονται στο
+διάνυσμα των αγνώστων.
+
+\noindent
+Επειδή οι συγκεκριμένες συνθήκες Robin
+δεν περιλαμβάνουν ανεξάρτητο όρο,
+δεν απαιτείται πρόσθετο διάνυσμα
+$\mathbf{b}^{j}$.
+
+\[
+\boxed{
+\mathbf{u}^{j+1}=A\mathbf{u}^{j}
+}
+\]
+
+\noindent
+Συνεπώς, οι οριακές συνθήκες
+ενσωματώνονται εξ ολοκλήρου στον πίνακα $A$.
+
+
+
+\newpage
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 16.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20e^x
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος FTCS στα εσωτερικά σημεία γράφεται:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}=0.1.
+\]
+
+\vspace{1em}
+\noindent
+Εφαρμόζοντας Centered Difference
+στις οριακές συνθήκες, προκύπτουν:
+
+\[
+\begin{aligned}
+u_{-1}^j&=u_1^j-2hu_0^j,\\
+u_{N_x}^j&=u_{N_x-2}^j+2hu_{N_x-1}^j.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι σχέσεις FTCS στα άκρα είναι:
+
+\[
+u_0^{j+1}
+=(1-2r-2rh)u_0^j+2ru_1^j
+\]
+
+\[
+u_{N_x-1}^{j+1}
+=2ru_{N_x-2}^j+
+(1-2r+2rh)u_{N_x-1}^j.
+\]
+
+\vspace{1em}
+\noindent
+Σε μορφή πινάκων:
+
+\[
+\mathbf{u}^{j+1}=A\mathbf{u}^j
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πίνακα}
+
+\[
+A=
+\begin{pmatrix}
+1-2r-2rh & 2r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & 2r & 1-2r+2rh
+\end{pmatrix}
+\]
+
+\vspace{1em}
+\noindent
+Για $r=0.1$ και $h=0.1$, έχουμε:
+
+\[
+A=
+\begin{pmatrix}
+0.78 & 0.2 & 0 & \cdots & 0\\
+0.1 & 0.8 & 0.1 & \ddots & \vdots\\
+0 & 0.1 & 0.8 & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & 0.1\\
+0 & \cdots & 0 & 0.2 & 0.82
+\end{pmatrix}
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Σε αντίθεση με τις οριακές συνθήκες
+Dirichlet, τα δύο ακραία σημεία
+περιλαμβάνονται στο διάνυσμα της λύσης.
+
+Επομένως, οι διαστάσεις είναι:
+
+\[
+A\in\mathbb{R}^{11\times11},
+\qquad
+\mathbf{u}^{j}\in\mathbb{R}^{11\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες Robin είναι
+ομογενείς, οι αντίστοιχοι όροι
+ενσωματώνονται στον πίνακα $A$ και
+δεν απαιτείται διάνυσμα $\mathbf{b}$.
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u[:,0] = 20*np.exp(x)}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[r*e,(1-2*r)*e,r*e],}
+\codeline[1]{[-1,0,1],format='lil')}
+\codeline{}
+\codeline{A[0,0] = 1-2*r-2*r*h}
+\codeline{A[0,1] = 2*r}
+\codeline{}
+\codeline{A[-1,-2] = 2*r}
+\codeline{A[-1,-1] = 1-2*r+2*r*h}
+\codeline{}
+\codeline{A = A.tocsr()}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = A@u[i,j]}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{u(:,1) = 20*exp(x);}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
+\codeline[1]{-1:1,Nx,Nx);}
+\codeline{}
+\codeline{A(1,1) = 1-2*r-2*r*h;}
+\codeline{A(1,2) = 2*r;}
+\codeline{}
+\codeline{A(end,end-1) = 2*r;}
+\codeline{A(end,end) = 1-2*r+2*r*h;}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A*u(i,j);}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Παρατήρηση:}
+Επειδή στην περίπτωση των οριακών
+συνθηκών Robin το διάνυσμα της λύσης
+περιλαμβάνει όλα τα χωρικά σημεία,
+μπορούμε εναλλακτικά να χρησιμοποιήσουμε
+απευθείας το slicing:
+
+\vspace{1em}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[:,j+1] = A@u[:,j]}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(:,j+1) = A*u(:,j);}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+
+\newpage
+
+
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 17.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+για $L=2$, $T=0.2$, $h=0.2$ και $k=0.008$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq2.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+5x-2x^2
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες
+οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=5+2t,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-3+4t.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος FTCS στα εσωτερικά σημεία γράφεται:
+
+\[
+u_i^{j+1}
+=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
+\qquad
+r=\frac{k}{h^2}=0.2.
+\]
+
+\vspace{1em}
+\noindent
+Εφαρμόζοντας Centered Difference
+στις οριακές συνθήκες, προκύπτουν:
+
+\[
+\begin{aligned}
+u_{-1}^j
+&=u_1^j-2h(5+2t_j),\\
+u_{N_x}^j
+&=u_{N_x-2}^j+2h(-3+4t_j).
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι σχέσεις FTCS στα άκρα είναι:
+
+\[
+u_0^{j+1}
+=(1-2r)u_0^j+2ru_1^j
+-2rh(5+2t_j)
+\]
+
+\[
+u_{N_x-1}^{j+1}
+=2ru_{N_x-2}^j+
+(1-2r)u_{N_x-1}^j
++2rh(-3+4t_j).
+\]
+
+\vspace{1em}
+\noindent
+Σε μορφή πινάκων:
+
+\[
+\mathbf{u}^{j+1}
+=A\mathbf{u}^j+\mathbf{b}^j
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1-2r & 2r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & 2r & 1-2r
+\end{pmatrix}
+\]
+
+\[
+\mathbf{b}^j
+=2rh
+\begin{pmatrix}
+-(5+2t_j)\\
+0\\
+\vdots\\
+0\\
+-3+4t_j
+\end{pmatrix},
+\qquad t_j=jk.
+\]
+
+\vspace{1em}
+\noindent
+Για $r=0.2$ και $h=0.2$, έχουμε:
+
+\[
+A=
+\begin{pmatrix}
+0.6 & 0.4 & 0 & \cdots & 0\\
+0.2 & 0.6 & 0.2 & \ddots & \vdots\\
+0 & 0.2 & 0.6 & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & 0.2\\
+0 & \cdots & 0 & 0.4 & 0.6
+\end{pmatrix}
+\]
+
+\[
+\mathbf{b}^j
+=0.08
+\begin{pmatrix}
+-(5+2t_j)\\
+0\\
+\vdots\\
+0\\
+-3+4t_j
+\end{pmatrix}.
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1
+=\frac{2}{0.2}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Όπως και στην περίπτωση των οριακών
+συνθηκών Robin, τα δύο ακραία σημεία
+περιλαμβάνονται στο διάνυσμα της λύσης.
+
+Επομένως, οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{11\times11},
+\qquad
+\mathbf{b}^j\in\mathbb{R}^{11\times1},
+\qquad
+\mathbf{u}^j\in\mathbb{R}^{11\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες μεταβάλλονται
+με τον χρόνο, το διάνυσμα $\mathbf{b}^j$
+υπολογίζεται σε κάθε χρονικό βήμα,
+ενώ ο πίνακας $A$ παραμένει σταθερός.
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = 2}
+\codeline{T = 0.2}
+\codeline{h = 0.2}
+\codeline{k = 0.008}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/2}
+\codeline{}
+\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u[:,0] = 20+5*x-2*x**2}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[r*e,(1-2*r)*e,r*e],}
+\codeline[1]{[-1,0,1],format='lil')}
+\codeline{}
+\codeline{A[0,1] = 2*r}
+\codeline{A[-1,-2] = 2*r}
+\codeline{A = A.tocsr()}
+\codeline{}
+\codeline{b = np.zeros(Nx)}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 2;}
+\codeline{T = 0.2;}
+\codeline{h = 0.2;}
+\codeline{k = 0.008;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/2);}
+\codeline{}
+\codeline{u = zeros(Nx,Nt);}
+\codeline{u(:,1) = 20+5*x-2*x.^2;}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
+\codeline[1]{-1:1,Nx,Nx);}
+\codeline{}
+\codeline{A(1,2) = 2*r;}
+\codeline{A(end,end-1) = 2*r;}
+\codeline{}
+\codeline{}
+\codeline{b = zeros(Nx,1);}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Παρατήρηση:}
+Επειδή στην περίπτωση των οριακών
+συνθηκών Neumann το διάνυσμα της λύσης
+περιλαμβάνει όλα τα χωρικά σημεία,
+μπορούμε εναλλακτικά να χρησιμοποιήσουμε
+απευθείας το slicing:
+
+\vspace{1em}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
+\codeline[1]{u[:,j+1] = A@u[:,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
+\codeline[1]{u(:,j+1) = A*u(:,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Αριθμητική λύση για $t=0.2$}
+
+\[
+\mathbf{u}^{25}\approx
+\begin{pmatrix}
+19.0725\\
+20.0525\\
+20.8465\\
+21.4650\\
+21.9152\\
+22.2028\\
+22.3327\\
+22.3111\\
+22.1473\\
+21.8552\\
+21.4551
+\end{pmatrix}
+\]
+
+\[
+j_{\mathrm{Python}}
+=\frac{0.2}{0.008}=25,
+\qquad
+j_{\mathrm{MATLAB}}
+=\frac{0.2}{0.008}+1=26.
+\]
+
+\end{examplebox}
+
+
+
+
+
+\end{document}
+
+
+
+
+
+
