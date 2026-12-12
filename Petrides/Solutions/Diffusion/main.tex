@@ -399,10 +399,13 @@ L_s=R_s=1,\qquad L_t=0,\quad R_t=1.
 \codeline{Nt = len(t)}
 \codeline{r = k/h**2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{}
 \codeline{u[x <= 0.5,0] = 2*x[x <= 0.5]}
 \codeline{u[x > 0.5,0] = 2*(1-x[x > 0.5])}
+\codeline{}
+\codeline{u[0,:] = 0}
+\codeline{u[-1,:] = 0}
 \codeline{}
 \codeline{i = np.arange(1,Nx-1)}
 \codeline{}
@@ -818,7 +821,7 @@ u_{N_x-1}^0=u_{N_x-2}^0.
 \codeline{Nt = len(t)}
 \codeline{r = k/h**2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,0] = 20+40*np.cos(np.pi*x/L)}
 \codeline{}
@@ -955,7 +958,7 @@ u_{N_x-1}^{j+1}
 \codeline{Nt = len(t)}
 \codeline{r = k/h**2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,0] = 20+40*np.cos(np.pi*x/L)}
 \codeline{}
@@ -1668,7 +1671,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert r <= 1/4}
 \codeline{}
-\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{u = np.full((Nx,Ny,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,:,0] = 20 + 40*(}
 \codeline[1]{np.sin(np.pi*x/L)*}
@@ -1949,7 +1952,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert r <= 1/4}
 \codeline{}
-\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{u = np.full((Nx,Ny,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,:,0] = 20 + 40*x + (}
 \codeline[1]{30*np.sin(np.pi*x)*}
@@ -2287,7 +2290,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert r <= 1/4}
 \codeline{}
-\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{u = np.full((Nx,Ny,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,:,0] = (20 + 40*x +}
 \codeline[1]{30*np.sin(np.pi*x)*}
@@ -3533,7 +3536,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert r <= 1/4}
 \codeline{}
-\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{u = np.full((Nx,Ny,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,:,0] = 20 + 40*(}
 \codeline[1]{np.cos(np.pi*x/L)*}
@@ -4050,7 +4053,7 @@ u_{N_x-1,N_y-1}^{j+1}
 \codeline{}
 \codeline{assert r <= 1/4}
 \codeline{}
-\codeline{u = np.zeros((Nx,Ny,Nt))}
+\codeline{u = np.full((Nx,Ny,Nt), np.nan)}
 \codeline{}
 \codeline{u[:,:,0] = 20 + 40*(}
 \codeline[1]{np.cos(np.pi*x/L)*}
@@ -5574,7 +5577,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{}
 \codeline{assert r <= 1/2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{u[:,0] = (20+40*x+}
 \codeline[1]{30*np.sin(np.pi*x))}
 \codeline{}
@@ -5825,7 +5828,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{}
 \codeline{assert r <= 1/2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{u[:,0] = (20+40*x+}
 \codeline[1]{30*np.sin(np.pi*x))}
 \codeline{}
@@ -6296,7 +6299,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{Nt = len(t)}
 \codeline{r = k/h**2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{u[:,0] = 20*np.exp(x)}
 \codeline{}
 \codeline{e = np.ones(Nx)}
@@ -6587,7 +6590,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{}
 \codeline{assert r <= 1/2}
 \codeline{}
-\codeline{u = np.zeros((Nx,Nt))}
+\codeline{u = np.full((Nx,Nt), np.nan)}
 \codeline{u[:,0] = 20+5*x-2*x**2}
 \codeline{}
 \codeline{e = np.ones(Nx)}
