@@ -4729,7 +4729,7 @@ u(x,y,0)
 
 
 
-\subsection{Μέθοδος FTCS σε Μορφή Πινάκων}
+\subsection{Μέθοδος FTCS 1D σε Μορφή Πινάκων}
 
 \noindent
 Για τη μονοδιάστατη εξίσωση διάχυσης:
@@ -4761,7 +4761,15 @@ r=\frac{k}{h^2}.
 εξισώσεις σε ένα σύστημα πινάκων,
 χωρίς να μεταβάλουμε την αριθμητική μέθοδο.
 
-\vspace{2em}
+\subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
+
+\noindent
+Στις οριακές συνθήκες Dirichlet οι τιμές
+της λύσης στα δύο άκρα είναι γνωστές.
+Επομένως, σε κάθε χρονικό βήμα υπολογίζουμε
+μόνο τις τιμές στα εσωτερικά σημεία.
+
+\vspace{1em}
 \noindent
 \textbf{1. Κατασκευή του συστήματος FTCS}
 
@@ -5446,7 +5454,7 @@ A = spdiags( ...
 \begin{examplebox}
 
 \noindent
-\textbf{Παράδειγμα 14.}
+\textbf{Παράδειγμα 16.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
 εξίσωση διάχυσης με τη μέθοδο Matrix FTCS
 για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
@@ -5690,7 +5698,7 @@ A\in\mathbb{R}^{9\times9},
 \begin{examplebox}
 
 \noindent
-\textbf{Παράδειγμα 15.}
+\textbf{Παράδειγμα 17.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
 εξίσωση διάχυσης με τη μέθοδο Matrix FTCS:
 
@@ -5904,250 +5912,468 @@ A\in\mathbb{R}^{9\times9},
 
 \newpage
 
-
-\subsubsection{Οριακές Συνθήκες Robin στη Matrix FTCS}
+\subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
 
 \noindent
-Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης:
+Όπως και στη μέθοδο FTCS 1D, οι οριακές
+συνθήκες Neumann καθορίζουν τη χωρική
+παράγωγο στα δύο άκρα:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=g_0(t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=g_L(t).
+\]
+
+\noindent
+Σε αντίθεση με τις συνθήκες Dirichlet,
+οι τιμές της λύσης στα άκρα δεν είναι
+γνωστές και υπολογίζονται μαζί με τις
+εσωτερικές τιμές.
+
+\vspace{1em}
+\noindent
+\textbf{Centered Difference}
+
+\medskip
+\noindent
+Χρησιμοποιώντας εικονικά σημεία
+(ghost points), όπως στην αντίστοιχη
+ενότητα της FTCS 1D, προκύπτουν:
+
+\[
+\begin{aligned}
+\frac{u_1^j-u_{-1}^j}{2h}=g_0(t_j)
+&\quad\Longrightarrow\quad
+u_{-1}^j=u_1^j-2hg_0(t_j),\\[6pt]
+\frac{u_{N_x}^j-u_{N_x-2}^j}{2h}=g_L(t_j)
+&\quad\Longrightarrow\quad
+u_{N_x}^j=u_{N_x-2}^j+2hg_L(t_j).
+\end{aligned}
+\]
+
+\noindent
+Αντικαθιστώντας στον τύπο FTCS
+στα δύο άκρα, έχουμε:
+
+\[
+\boxed{
+u_0^{j+1}=(1-2r)u_0^j+2ru_1^j-2rhg_0(t_j)
+}
+\]
+
+\[
+\boxed{
+u_{N_x-1}^{j+1}
+=2ru_{N_x-2}^j+(1-2r)u_{N_x-1}^j
++2rhg_L(t_j)
+}
+\]
+
+\noindent
+Στα εσωτερικά σημεία εφαρμόζουμε
+τον γνωστό τύπο FTCS.
+
+\vspace{1em}
+\noindent
+Συγκεντρώνοντας όλες τις χωρικές τιμές
+στο διάνυσμα $\mathbf{u}^j$, προκύπτει:
+
+\[
+\boxed{
+\mathbf{u}^{j+1}=A\mathbf{u}^j+\mathbf{b}^j
+}
+\]
+
+\[
+\mathbf{u}^j=
+\begin{pmatrix}
+u_0^j\\
+u_1^j\\
+\vdots\\
+u_{N_x-1}^j
+\end{pmatrix},
+\qquad
+A=
+\begin{pmatrix}
+1-2r & 2r & 0 & \cdots & 0\\
+r & 1-2r & r & \ddots & \vdots\\
+0 & r & 1-2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & r\\
+0 & \cdots & 0 & 2r & 1-2r
+\end{pmatrix},
+\qquad
+\mathbf{b}^j=2rh
+\begin{pmatrix}
+-g_0(t_j)\\
+0\\
+\vdots\\
+g_L(t_j)
+\end{pmatrix}.
+\]
+
+\noindent
+Οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{N_x\times N_x},
+\qquad
+\mathbf{u}^j,\mathbf{b}^j\in\mathbb{R}^{N_x\times1}.
+\]
+
+\noindent
+Στην περίπτωση των ομογενών συνθηκών
+Neumann, $g_0(t)=g_L(t)=0$, οπότε
+$\mathbf{b}^j=\mathbf{0}$ και η μέθοδος γράφεται:
+
+\[
+\boxed{\mathbf{u}^{j+1}=A\mathbf{u}^j}
+\]
+
+\noindent
+Για $0<r\leq 1/2$ οι συντελεστές
+του πίνακα $A$ είναι μη αρνητικοί
+και το άθροισμα κάθε γραμμής είναι $1$.
+Η συνθήκη ευστάθειας της FTCS 1D
+παραμένει η ίδια.
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 18.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
+για $L=2$, $T=0.2$, $h=0.2$ και $k=0.008$.
 
 \[
 \frac{\partial u}{\partial t}
 =\frac{\partial^2u}{\partial x^2},
-\qquad 0\leq x\leq L.
+\qquad 0\leq x\leq2.
 \]
 
 \noindent
-με οριακές συνθήκες Robin:
+με αρχική συνθήκη:
 
 \[
-\frac{\partial u}{\partial x}(0,t)=u(0,t),
-\qquad
-\frac{\partial u}{\partial x}(L,t)=u(L,t).
+u(x,0)=20+5x-2x^2
 \]
 
 \noindent
-Οι συνθήκες Robin συνδέουν τη χωρική παράγωγο
-με την τιμή της λύσης στα άκρα.
-Επομένως, οι οριακές τιμές δεν είναι γνωστές
-και πρέπει να υπολογίζονται μαζί με
-τα εσωτερικά σημεία.
+και χρονικά μεταβαλλόμενες
+οριακές συνθήκες Neumann:
 
-\vspace{2em}
+\[
+\frac{\partial u}{\partial x}(0,t)=5+2t,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-3+4t.
+\]
+
+\vspace{1em}
 \noindent
-\textbf{1. Διακριτοποίηση της μεθόδου FTCS}
+\textcolor{blue}{\textbf{\small Λύση:}}
 
 \medskip
 \noindent
-Στα εσωτερικά σημεία εφαρμόζουμε
-τον γνωστό τύπο FTCS:
+Η μέθοδος FTCS στα εσωτερικά σημεία γράφεται:
 
 \[
 u_i^{j+1}
 =ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
 \qquad
-r=\frac{k}{h^2}.
+r=\frac{k}{h^2}=0.2.
 \]
 
+\vspace{1em}
 \noindent
-Στα δύο άκρα χρησιμοποιούμε Centered Difference
-και εισάγουμε εικονικά σημεία (ghost points).
-
-\vspace{1.5em}
-\noindent
-\textbf{Αριστερό άκρο ($i=0$)}
-
-\medskip
-\noindent
-Εφαρμόζουμε Centered Difference
-στην οριακή συνθήκη:
-
-\[
-\frac{u_1^j-u_{-1}^j}{2h}=u_0^j.
-\]
-
-\noindent
-Λύνοντας ως προς το εικονικό σημείο:
-
-\[
-\boxed{
-u_{-1}^j=u_1^j-2hu_0^j
-}
-\]
-
-\noindent
-Αντικαθιστούμε στον τύπο FTCS:
+Εφαρμόζοντας Centered Difference
+στις οριακές συνθήκες, προκύπτουν:
 
 \[
 \begin{aligned}
-u_0^{j+1}
-&=u_0^j+r(u_{-1}^j-2u_0^j+u_1^j)\\[6pt]
-&=u_0^j+r(u_1^j-2hu_0^j-2u_0^j+u_1^j)\\[6pt]
-&=u_0^j+2ru_1^j-2rhu_0^j-2ru_0^j.
-\end{aligned}
-\]
-
-\noindent
-Επομένως:
-
-\[
-\boxed{
-u_0^{j+1}
-=(1-2r-2rh)u_0^j+2ru_1^j
-}
-\]
-
-\vspace{2em}
-\noindent
-\textbf{Δεξί άκρο ($i=N_x-1$)}
-
-\medskip
-\noindent
-Εφαρμόζουμε Centered Difference
-στην οριακή συνθήκη:
-
-\[
-\frac{u_{N_x}^j-u_{N_x-2}^j}{2h}
-=u_{N_x-1}^j.
-\]
-
-\noindent
-Λύνοντας ως προς το εικονικό σημείο:
-
-\[
-\boxed{
+u_{-1}^j
+&=u_1^j-2h(5+2t_j),\\
 u_{N_x}^j
-=u_{N_x-2}^j+2hu_{N_x-1}^j
-}
-\]
-
-\noindent
-Αντικαθιστούμε στον τύπο FTCS:
-
-\[
-\begin{aligned}
-u_{N_x-1}^{j+1}
-&=u_{N_x-1}^j+
-r(u_{N_x-2}^j-2u_{N_x-1}^j+u_{N_x}^j)\\[6pt]
-&=u_{N_x-1}^j+
-r(2u_{N_x-2}^j-2u_{N_x-1}^j
-+2hu_{N_x-1}^j).
+&=u_{N_x-2}^j+2h(-3+4t_j).
 \end{aligned}
 \]
 
+\vspace{1em}
 \noindent
-Επομένως:
+Επομένως, οι σχέσεις FTCS στα άκρα είναι:
 
 \[
-\boxed{
+u_0^{j+1}
+=(1-2r)u_0^j+2ru_1^j
+-2rh(5+2t_j)
+\]
+
+\[
 u_{N_x-1}^{j+1}
-=2ru_{N_x-2}^j
-+(1-2r+2rh)u_{N_x-1}^j
-}
+=2ru_{N_x-2}^j+
+(1-2r)u_{N_x-1}^j
++2rh(-3+4t_j).
 \]
 
-\vspace{2em}
+\vspace{1em}
 \noindent
-\textbf{2. Διατύπωση σε μορφή πινάκων}
-
-\medskip
-\noindent
-Συγκεντρώνουμε όλες τις χωρικές τιμές
-στο διάνυσμα:
+Σε μορφή πινάκων:
 
 \[
-\mathbf{u}^{j}=
-\begin{pmatrix}
-u_0^j\\
-u_1^j\\
-\vdots\\
-u_{N_x-2}^j\\
-u_{N_x-1}^j
-\end{pmatrix}.
+\mathbf{u}^{j+1}
+=A\mathbf{u}^j+\mathbf{b}^j
 \]
 
+\vspace{1em}
 \noindent
-Επομένως, η μέθοδος Matrix FTCS γράφεται:
+\textbf{Ορισμός πινάκων}
 
 \[
-\boxed{
-\mathbf{u}^{j+1}=A\mathbf{u}^{j}
-}
-\]
-
-\noindent
-όπου ο πίνακας $A$ είναι:
-
-\[
-\boxed{
 A=
 \begin{pmatrix}
-1-2r-2rh & 2r & 0 & \cdots & 0\\
+1-2r & 2r & 0 & \cdots & 0\\
 r & 1-2r & r & \ddots & \vdots\\
 0 & r & 1-2r & \ddots & 0\\
 \vdots & \ddots & \ddots & \ddots & r\\
-0 & \cdots & 0 & 2r & 1-2r+2rh
+0 & \cdots & 0 & 2r & 1-2r
 \end{pmatrix}
-}
 \]
 
-\noindent
-Παρατηρούμε ότι οι οριακές συνθήκες Robin
-τροποποιούν την πρώτη και την τελευταία
-γραμμή του πίνακα $A$, ενώ οι εσωτερικές
-γραμμές παραμένουν ίδιες.
+\[
+\mathbf{b}^j
+=2rh
+\begin{pmatrix}
+-(5+2t_j)\\
+0\\
+\vdots\\
+0\\
+-3+4t_j
+\end{pmatrix},
+\qquad t_j=jk.
+\]
 
-\vspace{1.5em}
+\vspace{1em}
+\noindent
+Για $r=0.2$ και $h=0.2$, έχουμε:
+
+\[
+A=
+\begin{pmatrix}
+0.6 & 0.4 & 0 & \cdots & 0\\
+0.2 & 0.6 & 0.2 & \ddots & \vdots\\
+0 & 0.2 & 0.6 & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & 0.2\\
+0 & \cdots & 0 & 0.4 & 0.6
+\end{pmatrix}
+\]
+
+\[
+\mathbf{b}^j
+=0.08
+\begin{pmatrix}
+-(5+2t_j)\\
+0\\
+\vdots\\
+0\\
+-3+4t_j
+\end{pmatrix}.
+\]
+
+\vspace{1em}
 \noindent
 Ο συνολικός αριθμός χωρικών σημείων είναι:
 
 \[
-N_x=\frac{L}{h}+1.
+N_x=\frac{L}{h}+1
+=\frac{2}{0.2}+1=11.
 \]
 
-\noindent
-Επομένως, οι διαστάσεις είναι:
-
-\[
-A\in\mathbb{R}^{N_x\times N_x},
-\qquad
-\mathbf{u}^j\in\mathbb{R}^{N_x\times1}.
-\]
-
-\vspace{1.5em}
-\noindent
-\textbf{3. Παρατήρηση}
-
-\medskip
+\vspace{1em}
 \noindent
 Σε αντίθεση με τις συνθήκες Dirichlet,
-οι οριακές τιμές περιλαμβάνονται στο
-διάνυσμα των αγνώστων.
+τα δύο ακραία σημεία
+περιλαμβάνονται στο διάνυσμα της λύσης.
 
-\noindent
-Επειδή οι συγκεκριμένες συνθήκες Robin
-δεν περιλαμβάνουν ανεξάρτητο όρο,
-δεν απαιτείται πρόσθετο διάνυσμα
-$\mathbf{b}^{j}$.
+Επομένως, οι διαστάσεις των πινάκων είναι:
 
 \[
-\boxed{
-\mathbf{u}^{j+1}=A\mathbf{u}^{j}
-}
+A\in\mathbb{R}^{11\times11},
+\qquad
+\mathbf{b}^j\in\mathbb{R}^{11\times1},
+\qquad
+\mathbf{u}^j\in\mathbb{R}^{11\times1}.
 \]
 
+\vspace{1em}
 \noindent
-Συνεπώς, οι οριακές συνθήκες
-ενσωματώνονται εξ ολοκλήρου στον πίνακα $A$.
-
-
+Επειδή οι οριακές συνθήκες μεταβάλλονται
+με τον χρόνο, το διάνυσμα $\mathbf{b}^j$
+υπολογίζεται σε κάθε χρονικό βήμα,
+ενώ ο πίνακας $A$ παραμένει σταθερός.
 
 \newpage
 
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = 2}
+\codeline{T = 0.2}
+\codeline{h = 0.2}
+\codeline{k = 0.008}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{assert r <= 1/2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = 20+5*x-2*x**2}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[r*e,(1-2*r)*e,r*e],}
+\codeline[1]{[-1,0,1],format='lil')}
+\codeline{}
+\codeline{A[0,1] = 2*r}
+\codeline{A[-1,-2] = 2*r}
+\codeline{A = A.tocsr()}
+\codeline{}
+\codeline{b = np.zeros(Nx)}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 2;}
+\codeline{T = 0.2;}
+\codeline{h = 0.2;}
+\codeline{k = 0.008;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{assert(r <= 1/2);}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20+5*x-2*x.^2;}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
+\codeline[1]{-1:1,Nx,Nx);}
+\codeline{}
+\codeline{A(1,2) = 2*r;}
+\codeline{A(end,end-1) = 2*r;}
+\codeline{}
+\codeline{}
+\codeline{b = zeros(Nx,1);}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Παρατήρηση:}
+Επειδή στην περίπτωση των οριακών
+συνθηκών Neumann το διάνυσμα της λύσης
+περιλαμβάνει όλα τα χωρικά σημεία,
+μπορούμε εναλλακτικά να χρησιμοποιήσουμε
+απευθείας το slicing:
+
+\vspace{1em}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
+\codeline[1]{u[:,j+1] = A@u[:,j]+b}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+
+\codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
+\codeline[1]{u(:,j+1) = A*u(:,j)+b;}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Αριθμητική λύση για $t=0.2$}
+
+\[
+\mathbf{u}^{25}\approx
+\begin{pmatrix}
+19.0725\\
+20.0525\\
+20.8465\\
+21.4650\\
+21.9152\\
+22.2028\\
+22.3327\\
+22.3111\\
+22.1473\\
+21.8552\\
+21.4551
+\end{pmatrix}
+\]
+
+\[
+j_{\mathrm{Python}}
+=\frac{0.2}{0.008}=25,
+\qquad
+j_{\mathrm{MATLAB}}
+=\frac{0.2}{0.008}+1=26.
+\]
+
+\end{examplebox}
+
+\newpage
+
+\noindent
+Ως επιπλέον εφαρμογή της τεχνικής
+των εικονικών σημείων, εξετάζουμε
+ένα παράδειγμα με οριακές συνθήκες Robin.
+Οι συνθήκες αυτές συνδέουν τη χωρική
+παράγωγο με την τιμή της λύσης στα άκρα
+και δεν αποτελούν συνθήκες Neumann.
 
 \begin{examplebox}
 
 \noindent
-\textbf{Παράδειγμα 16.}
+\textbf{Παράδειγμα 19.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
 εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
 για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
@@ -6393,336 +6619,6 @@ A\in\mathbb{R}^{11\times11},
 \end{minipage}
 
 \end{examplebox}
-
-
-\newpage
-
-
-
-\begin{examplebox}
-
-\noindent
-\textbf{Παράδειγμα 17.}
-Να επιλυθεί αριθμητικά η μονοδιάστατη
-εξίσωση διάχυσης με τη μέθοδο Matrix FTCS,
-για $L=2$, $T=0.2$, $h=0.2$ και $k=0.008$.
-
-\[
-\frac{\partial u}{\partial t}
-=\frac{\partial^2u}{\partial x^2},
-\qquad 0\leq x\leq2.
-\]
-
-\noindent
-με αρχική συνθήκη:
-
-\[
-u(x,0)=20+5x-2x^2
-\]
-
-\noindent
-και χρονικά μεταβαλλόμενες
-οριακές συνθήκες Neumann:
-
-\[
-\frac{\partial u}{\partial x}(0,t)=5+2t,
-\qquad
-\frac{\partial u}{\partial x}(L,t)=-3+4t.
-\]
-
-\vspace{1em}
-\noindent
-\textcolor{blue}{\textbf{\small Λύση:}}
-
-\medskip
-\noindent
-Η μέθοδος FTCS στα εσωτερικά σημεία γράφεται:
-
-\[
-u_i^{j+1}
-=ru_{i-1}^j+(1-2r)u_i^j+ru_{i+1}^j,
-\qquad
-r=\frac{k}{h^2}=0.2.
-\]
-
-\vspace{1em}
-\noindent
-Εφαρμόζοντας Centered Difference
-στις οριακές συνθήκες, προκύπτουν:
-
-\[
-\begin{aligned}
-u_{-1}^j
-&=u_1^j-2h(5+2t_j),\\
-u_{N_x}^j
-&=u_{N_x-2}^j+2h(-3+4t_j).
-\end{aligned}
-\]
-
-\vspace{1em}
-\noindent
-Επομένως, οι σχέσεις FTCS στα άκρα είναι:
-
-\[
-u_0^{j+1}
-=(1-2r)u_0^j+2ru_1^j
--2rh(5+2t_j)
-\]
-
-\[
-u_{N_x-1}^{j+1}
-=2ru_{N_x-2}^j+
-(1-2r)u_{N_x-1}^j
-+2rh(-3+4t_j).
-\]
-
-\vspace{1em}
-\noindent
-Σε μορφή πινάκων:
-
-\[
-\mathbf{u}^{j+1}
-=A\mathbf{u}^j+\mathbf{b}^j
-\]
-
-\vspace{1em}
-\noindent
-\textbf{Ορισμός πινάκων}
-
-\[
-A=
-\begin{pmatrix}
-1-2r & 2r & 0 & \cdots & 0\\
-r & 1-2r & r & \ddots & \vdots\\
-0 & r & 1-2r & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & r\\
-0 & \cdots & 0 & 2r & 1-2r
-\end{pmatrix}
-\]
-
-\[
-\mathbf{b}^j
-=2rh
-\begin{pmatrix}
--(5+2t_j)\\
-0\\
-\vdots\\
-0\\
--3+4t_j
-\end{pmatrix},
-\qquad t_j=jk.
-\]
-
-\vspace{1em}
-\noindent
-Για $r=0.2$ και $h=0.2$, έχουμε:
-
-\[
-A=
-\begin{pmatrix}
-0.6 & 0.4 & 0 & \cdots & 0\\
-0.2 & 0.6 & 0.2 & \ddots & \vdots\\
-0 & 0.2 & 0.6 & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & 0.2\\
-0 & \cdots & 0 & 0.4 & 0.6
-\end{pmatrix}
-\]
-
-\[
-\mathbf{b}^j
-=0.08
-\begin{pmatrix}
--(5+2t_j)\\
-0\\
-\vdots\\
-0\\
--3+4t_j
-\end{pmatrix}.
-\]
-
-\vspace{1em}
-\noindent
-Ο συνολικός αριθμός χωρικών σημείων είναι:
-
-\[
-N_x=\frac{L}{h}+1
-=\frac{2}{0.2}+1=11.
-\]
-
-\vspace{1em}
-\noindent
-Όπως και στην περίπτωση των οριακών
-συνθηκών Robin, τα δύο ακραία σημεία
-περιλαμβάνονται στο διάνυσμα της λύσης.
-
-Επομένως, οι διαστάσεις των πινάκων είναι:
-
-\[
-A\in\mathbb{R}^{11\times11},
-\qquad
-\mathbf{b}^j\in\mathbb{R}^{11\times1},
-\qquad
-\mathbf{u}^j\in\mathbb{R}^{11\times1}.
-\]
-
-\vspace{1em}
-\noindent
-Επειδή οι οριακές συνθήκες μεταβάλλονται
-με τον χρόνο, το διάνυσμα $\mathbf{b}^j$
-υπολογίζεται σε κάθε χρονικό βήμα,
-ενώ ο πίνακας $A$ παραμένει σταθερός.
-
-\newpage
-
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{L = 2}
-\codeline{T = 0.2}
-\codeline{h = 0.2}
-\codeline{k = 0.008}
-\codeline{}
-\codeline{x = np.arange(0,L+h/2,h)}
-\codeline{t = np.arange(0,T+k/2,k)}
-\codeline{}
-\codeline{Nx = len(x)}
-\codeline{Nt = len(t)}
-\codeline{r = k/h**2}
-\codeline{}
-\codeline{assert r <= 1/2}
-\codeline{}
-\codeline{u = np.full((Nx,Nt), np.nan)}
-\codeline{u[:,0] = 20+5*x-2*x**2}
-\codeline{}
-\codeline{e = np.ones(Nx)}
-\codeline{A = diags(}
-\codeline[1]{[r*e,(1-2*r)*e,r*e],}
-\codeline[1]{[-1,0,1],format='lil')}
-\codeline{}
-\codeline{A[0,1] = 2*r}
-\codeline{A[-1,-2] = 2*r}
-\codeline{A = A.tocsr()}
-\codeline{}
-\codeline{b = np.zeros(Nx)}
-\codeline{}
-\codeline{i = np.arange(0,Nx)}
-\codeline{}
-\codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
-\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
-\codeline[1]{u[i,j+1] = A@u[i,j]+b}
-
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{L = 2;}
-\codeline{T = 0.2;}
-\codeline{h = 0.2;}
-\codeline{k = 0.008;}
-\codeline{}
-\codeline{x = (0:h:L)';}
-\codeline{t = 0:k:T;}
-\codeline{}
-\codeline{Nx = numel(x);}
-\codeline{Nt = numel(t);}
-\codeline{r = k/h^2;}
-\codeline{}
-\codeline{assert(r <= 1/2);}
-\codeline{}
-\codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+5*x-2*x.^2;}
-\codeline{}
-\codeline{e = ones(Nx,1);}
-\codeline{A = spdiags( ...}
-\codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
-\codeline[1]{-1:1,Nx,Nx);}
-\codeline{}
-\codeline{A(1,2) = 2*r;}
-\codeline{A(end,end-1) = 2*r;}
-\codeline{}
-\codeline{}
-\codeline{b = zeros(Nx,1);}
-\codeline{}
-\codeline{i = 1:Nx;}
-\codeline{}
-\codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
-\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
-\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
-\codeline{end}
-
-\end{minipage}
-
-\vspace{2em}
-\noindent
-\textbf{Παρατήρηση:}
-Επειδή στην περίπτωση των οριακών
-συνθηκών Neumann το διάνυσμα της λύσης
-περιλαμβάνει όλα τα χωρικά σημεία,
-μπορούμε εναλλακτικά να χρησιμοποιήσουμε
-απευθείας το slicing:
-
-\vspace{1em}
-
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-
-\codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = -2*r*h*(5+2*t[j])}
-\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j])}
-\codeline[1]{u[:,j+1] = A@u[:,j]+b}
-
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-
-\codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = -2*r*h*(5+2*t(j));}
-\codeline[1]{b(end) = 2*r*h*(-3+4*t(j));}
-\codeline[1]{u(:,j+1) = A*u(:,j)+b;}
-\codeline{end}
-
-\end{minipage}
-
-\vspace{2em}
-\noindent
-\textbf{Αριθμητική λύση για $t=0.2$}
-
-\[
-\mathbf{u}^{25}\approx
-\begin{pmatrix}
-19.0725\\
-20.0525\\
-20.8465\\
-21.4650\\
-21.9152\\
-22.2028\\
-22.3327\\
-22.3111\\
-22.1473\\
-21.8552\\
-21.4551
-\end{pmatrix}
-\]
-
-\[
-j_{\mathrm{Python}}
-=\frac{0.2}{0.008}=25,
-\qquad
-j_{\mathrm{MATLAB}}
-=\frac{0.2}{0.008}+1=26.
-\]
-
-\end{examplebox}
-
-
-
-
 
 \end{document}
 
