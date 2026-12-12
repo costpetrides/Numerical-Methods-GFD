@@ -6283,7 +6283,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{e = ones(Nx,1);}
 \codeline{A = spdiags( ...}
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
-\codeline[1]{-1:1,Nx,Nx);}
+\codeline[1]{[-1,0,1],Nx,Nx);}
 \codeline{}
 \codeline{A(1,2) = 2*r;}
 \codeline{A(end,end-1) = 2*r;}
@@ -6577,7 +6577,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{e = ones(Nx,1);}
 \codeline{A = spdiags( ...}
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
-\codeline[1]{-1:1,Nx,Nx);}
+\codeline[1]{[-1,0,1],Nx,Nx);}
 \codeline{}
 \codeline{A(1,1) = 1-2*r-2*r*h;}
 \codeline{A(1,2) = 2*r;}
