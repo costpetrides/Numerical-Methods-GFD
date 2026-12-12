@@ -431,10 +431,13 @@ L_s=R_s=1,\qquad L_t=0,\quad R_t=1.
 \codeline{Nt = numel(t);}
 \codeline{r = k/h^2;}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{}
 \codeline{u(x <= 0.5,1) = 2*x(x <= 0.5);}
 \codeline{u(x > 0.5,1) = 2*(1-x(x > 0.5));}
+\codeline{}
+\codeline{u(1,:) = 0;}
+\codeline{u(end,:) = 0;}
 \codeline{}
 \codeline{i = 2:Nx-1;}
 \codeline{}
@@ -856,7 +859,7 @@ u_{N_x-1}^0=u_{N_x-2}^0.
 \codeline{Nt = numel(t);}
 \codeline{r = k/h^2;}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{}
 \codeline{u(:,1) = 20+40*cos(pi*x/L);}
 \codeline{}
@@ -993,7 +996,7 @@ u_{N_x-1}^{j+1}
 \codeline{Nt = numel(t);}
 \codeline{r = k/h^2;}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{}
 \codeline{u(:,1) = 20+40*cos(pi*x/L);}
 \codeline{}
@@ -1714,7 +1717,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert(r <= 1/4);}
 \codeline{}
-\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{u = nan(Nx,Ny,Nt);}
 \codeline{}
 \codeline{u(:,:,1) = 20 + 40*( ...}
 \codeline[1]{sin(pi*x/L).*sin(pi*y/L));}
@@ -1978,7 +1981,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert(r <= 1/4);}
 \codeline{}
-\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{u = nan(Nx,Ny,Nt);}
 \codeline{}
 \codeline{u(:,:,1) = 20 + 40*x + ...}
 \codeline[1]{30*sin(pi*x).*sin(pi*y);}
@@ -2317,7 +2320,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert(r <= 1/4);}
 \codeline{}
-\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{u = nan(Nx,Ny,Nt);}
 \codeline{}
 \codeline{u(:,:,1) = 20 + 40*x + ...}
 \codeline[1]{30*sin(pi*x).*sin(pi*y);}
@@ -3566,7 +3569,7 @@ L_t=0,\quad R_t=1.
 \codeline{}
 \codeline{assert(r <= 1/4);}
 \codeline{}
-\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{u = nan(Nx,Ny,Nt);}
 \codeline{}
 \codeline{u(:,:,1) = 20 + 40*( ...}
 \codeline[1]{cos(pi*x/L).*cos(pi*y/L));}
@@ -4088,7 +4091,7 @@ u_{N_x-1,N_y-1}^{j+1}
 \codeline{}
 \codeline{assert(r <= 1/4);}
 \codeline{}
-\codeline{u = zeros(Nx,Ny,Nt);}
+\codeline{u = nan(Nx,Ny,Nt);}
 \codeline{}
 \codeline{u(:,:,1) = 20 + 40*( ...}
 \codeline[1]{cos(pi*x/L).*cos(pi*y/L));}
@@ -5619,7 +5622,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{}
 \codeline{assert(r <= 1/2);}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{u(:,1) = 20+40*x+ ...}
 \codeline[1]{30*sin(pi*x);}
 \codeline{}
@@ -5871,7 +5874,7 @@ A\in\mathbb{R}^{9\times9},
 \codeline{}
 \codeline{assert(r <= 1/2);}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{u(:,1) = 20+40*x+ ...}
 \codeline[1]{30*sin(pi*x);}
 \codeline{}
@@ -6338,7 +6341,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{Nt = numel(t);}
 \codeline{r = k/h^2;}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{u(:,1) = 20*exp(x);}
 \codeline{}
 \codeline{e = ones(Nx,1);}
@@ -6631,7 +6634,7 @@ A\in\mathbb{R}^{11\times11},
 \codeline{}
 \codeline{assert(r <= 1/2);}
 \codeline{}
-\codeline{u = zeros(Nx,Nt);}
+\codeline{u = nan(Nx,Nt);}
 \codeline{u(:,1) = 20+5*x-2*x.^2;}
 \codeline{}
 \codeline{e = ones(Nx,1);}
