@@ -5815,9 +5815,24 @@ A\in\mathbb{R}^{9\times9},
 
 \vspace{1em}
 \noindent
-Επειδή οι οριακές συνθήκες μεταβάλλονται
-με τον χρόνο, το διάνυσμα $\mathbf{b}^{j}$
-υπολογίζεται σε κάθε χρονικό βήμα.
+Οι οριακές συνθήκες είναι γνωστές για όλα
+τα χρονικά βήματα. Επομένως, μπορούμε να
+υπολογίσουμε τα διανύσματα $\mathbf{b}^{j}$
+εκ των προτέρων και να τα αποθηκεύσουμε
+ως στήλες του πίνακα
+
+\[
+B=\begin{bmatrix}
+\mathbf{b}^{0}&\mathbf{b}^{1}&\cdots&
+\mathbf{b}^{N_t-1}
+\end{bmatrix}
+\in\mathbb{R}^{9\times101},
+\qquad N_t=\frac{T}{k}+1=101.
+\]
+
+\noindent
+Σε κάθε χρονικό βήμα χρησιμοποιείται η
+αντίστοιχη στήλη του $B$.
 
 \newpage
 
@@ -5855,14 +5870,14 @@ A\in\mathbb{R}^{9\times9},
 \codeline[1]{[-1,0,1],shape=(N,N),}
 \codeline[1]{format='csr')}
 \codeline{}
-\codeline{b = np.zeros(N)}
+\codeline{b = np.zeros((N,Nt))}
+\codeline{b[0,:] = r*u[0,:]}
+\codeline{b[-1,:] = r*u[-1,:]}
 \codeline{}
 \codeline{i = np.arange(1,Nx-1)}
 \codeline{}
 \codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = r*u[0,j]}
-\codeline[1]{b[-1] = r*u[-1,j]}
-\codeline[1]{u[i,j+1] = A@u[i,j]+b}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b[:,j]}
 
 \end{minipage}
 \hfill
@@ -5898,14 +5913,14 @@ A\in\mathbb{R}^{9\times9},
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
 \codeline[1]{[-1,0,1],N,N);}
 \codeline{}
-\codeline{b = zeros(N,1);}
+\codeline{b = zeros(N,Nt);}
+\codeline{b(1,:) = r*u(1,:);}
+\codeline{b(end,:) = r*u(end,:);}
 \codeline{}
 \codeline{i = 2:Nx-1;}
 \codeline{}
 \codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = r*u(1,j);}
-\codeline[1]{b(end) = r*u(end,j);}
-\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b(:,j);}
 \codeline{end}
 
 \end{minipage}
