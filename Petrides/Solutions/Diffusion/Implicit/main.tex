@@ -736,21 +736,6 @@ A\in\mathbb{R}^{9\times9},
 \in\mathbb{R}^{9\times1}.
 \]
 
-\vspace{1em}
-\noindent
-Επειδή οι οριακές συνθήκες είναι σταθερές
-στον χρόνο, το διάνυσμα $\mathbf{b}$
-υπολογίζεται μία φορά, πριν από
-τη χρονική επανάληψη. Σε κάθε χρονικό βήμα
-επιλύουμε το σύστημα $A\mathbf{u}_{\mathrm{int}}^{j+1}
-=\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}$.
-
-\medskip
-\noindent
-Η μέθοδος BTCS είναι άνευ όρων ευσταθής
-για την εξίσωση διάχυσης, επομένως δεν
-απαιτείται ο περιορισμός $r\leq 1/2$ της FTCS.
-
 \newpage
 
 \noindent
@@ -758,7 +743,6 @@ A\in\mathbb{R}^{9\times9},
 \textbf{\small Python (NumPy -- SciPy)}
 
 \medskip
-\codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
 \codeline{from scipy.sparse.linalg import (}
 \codeline[1]{spsolve)}
@@ -794,7 +778,6 @@ A\in\mathbb{R}^{9\times9},
 \codeline{b[-1] = r*60}
 \codeline{}
 \codeline{i = np.arange(1,Nx-1)}
-\codeline{}
 \codeline{for j in range(Nt-1):}
 \codeline[1]{u[i,j+1] = spsolve(}
 \codeline[2]{A,u[i,j]+b)}
@@ -805,6 +788,10 @@ A\in\mathbb{R}^{9\times9},
 \textbf{\small MATLAB}
 
 \medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
 \codeline{L = 1;}
 \codeline{T = 0.1;}
 \codeline{h = 0.1;}
@@ -835,7 +822,6 @@ A\in\mathbb{R}^{9\times9},
 \codeline{b(end) = r*60;}
 \codeline{}
 \codeline{i = 2:Nx-1;}
-\codeline{}
 \codeline{for j = 1:Nt-1}
 \codeline[1]{u(i,j+1) = A\(u(i,j)+b);}
 \codeline{end}
@@ -844,21 +830,10 @@ A\in\mathbb{R}^{9\times9},
 
 \vspace{2em}
 \noindent
-\textbf{Παρατήρηση:}
-Στην Python, το slicing είναι συνήθως
-αποδοτικότερο από το vectorized indexing,
-καθώς επιστρέφει views αντί για copies
-κατά την ανάγνωση των δεδομένων.
-Στη MATLAB, οι δύο προσεγγίσεις μπορούν
-να παρουσιάζουν συγκρίσιμη απόδοση
-για συνεχόμενους δείκτες.
-Εναλλακτικά, μπορούμε να γράψουμε:
-
-\vspace{1em}
+\textbf{Εναλλακτικά:}
 
 \noindent
 \begin{minipage}[t]{0.48\linewidth}
-
 \medskip
 \codeline{for j in range(Nt-1):}
 \codeline[1]{u[1:Nx-1,j+1] = spsolve(}
@@ -867,7 +842,6 @@ A\in\mathbb{R}^{9\times9},
 \end{minipage}
 \hfill
 \begin{minipage}[t]{0.48\linewidth}
-
 \medskip
 \codeline{for j = 1:Nt-1}
 \codeline[1]{u(2:Nx-1,j+1) = ...}
