@@ -2166,13 +2166,13 @@ r/2&1-r&r/2\\
 \textbf{4. Τελική μορφή του συστήματος Crank--Nicolson}
 
 \medskip
-\[
+\begin{equation}
 \boxed{
 A\mathbf{u}_{\mathrm{int}}^{j+1}
 =B\mathbf{u}_{\mathrm{int}}^j+\mathbf b
 }
 \label{eq:cn_matrix}
-\]
+\end{equation}
 
 \[
 \begin{pmatrix}
@@ -2899,7 +2899,7 @@ u_{N_x}^{q}&=u_{N_x-2}^q+2hu_{N_x-1}^q,
 
 \[
 \underbrace{\textcolor{blue}{(1+r+rh)}}_{A_{0,0}}u_0^{j+1}
--\underbrace{\textcolor{blue}{r}}_{-A_{0,1}}u_1^{j+1}
++\underbrace{\textcolor{blue}{(-r)}}_{A_{0,1}}u_1^{j+1}
 =(1-r-rh)u_0^j+ru_1^j
 \]
 
@@ -3142,13 +3142,34 @@ B=
 γνωστές μη μηδενικές τιμές, το διάνυσμα
 $\mathbf b^{j+1}$ περιέχει τις συνεισφορές
 και από τις δύο χρονικές στάθμες.
-Για παράδειγμα, αν οι παράγωγοι είναι $5$
-και $-3$ αντίστοιχα, τότε
+Για παράδειγμα, στην Άσκηση 4 οι
+γνωστές παράγωγοι είναι:
 
 \[
-\mathbf b=rh
-\begin{pmatrix}-10\\0\\\vdots\\0\\-6\end{pmatrix}.
+\frac{\partial u}{\partial x}(0,t)=4+2\sin(5\pi t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=1-3t.
 \]
+
+\noindent
+Επομένως, το διάνυσμα των οριακών
+συνθηκών είναι:
+
+\[
+\mathbf b^{j+1}=rh
+\begin{pmatrix}
+\textcolor{red}{-\left[8+2\sin(5\pi t_j)+2\sin(5\pi t_{j+1})\right]}\\
+0\\
+\vdots\\
+0\\
+\textcolor{red}{2-3t_j-3t_{j+1}}
+\end{pmatrix}.
+\]
+
+\noindent
+Οι πίνακες $A$ και $B$ παραμένουν σταθεροί,
+ενώ το διάνυσμα $\mathbf b^{j+1}$
+υπολογίζεται σε κάθε χρονικό βήμα.
 
 \newpage
 
@@ -3218,7 +3239,7 @@ u_{N_x}^{q}=u_{N_x-2}^q,
 
 \[
 \underbrace{\textcolor{blue}{(1+r)}}_{A_{0,0}}u_0^{j+1}
--\underbrace{\textcolor{blue}{r}}_{-A_{0,1}}u_1^{j+1}
++\underbrace{\textcolor{blue}{(-r)}}_{A_{0,1}}u_1^{j+1}
 =(1-r)u_0^j+ru_1^j
 \]
 
