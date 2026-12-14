@@ -1249,10 +1249,14 @@ $\mathbf{b}^{j+1}=\mathbf{0}$ και η μέθοδος γράφεται:
 \]
 
 \noindent
-Όταν οι συνθήκες Neumann μεταβάλλονται
-με τον χρόνο, το διάνυσμα $\mathbf{b}^{j+1}$
-υπολογίζεται με τις τιμές των παραγώγων
-στη νέα χρονική στάθμη $t_{j+1}$.
+Ο πίνακας $A$ κατασκευάζεται μία φορά,
+πριν από τη χρονική επανάληψη. Όταν οι
+συνθήκες Neumann είναι σταθερές στον χρόνο,
+το διάνυσμα $\mathbf{b}$ υπολογίζεται επίσης
+μία φορά. Όταν μεταβάλλονται με τον χρόνο,
+το διάνυσμα $\mathbf{b}^{j+1}$ υπολογίζεται
+σε κάθε χρονικό βήμα με τις τιμές των
+παραγώγων στη νέα χρονική στάθμη $t_{j+1}$.
 
 \newpage
 
@@ -1360,6 +1364,7 @@ A\in\mathbb{R}^{11\times11},
 \textbf{\small Python (NumPy -- SciPy)}
 
 \medskip
+\codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
 \codeline{from scipy.sparse.linalg import (}
 \codeline[1]{spsolve)}
@@ -1399,6 +1404,7 @@ A\in\mathbb{R}^{11\times11},
 \textbf{\small MATLAB}
 
 \medskip
+\codeline{}
 \codeline{}
 \codeline{}
 \codeline{}
@@ -1452,6 +1458,9 @@ A\in\mathbb{R}^{11\times11},
 \codeline[1]{u(:,j+1) = A\u(:,j);}
 \codeline{end}
 \end{minipage}
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
 \end{examplebox}
 
@@ -1595,6 +1604,7 @@ A\in\mathbb{R}^{11\times11},
 \textbf{\small Python (NumPy -- SciPy)}
 
 \medskip
+\codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
 \codeline{from scipy.sparse.linalg import (}
 \codeline[1]{spsolve)}
@@ -1640,6 +1650,7 @@ A\in\mathbb{R}^{11\times11},
 \textbf{\small MATLAB}
 
 \medskip
+\codeline{}
 \codeline{}
 \codeline{}
 \codeline{}
@@ -1707,8 +1718,8 @@ A\in\mathbb{R}^{11\times11},
 
 \end{minipage}
 
-
-
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
 \end{examplebox}
 
