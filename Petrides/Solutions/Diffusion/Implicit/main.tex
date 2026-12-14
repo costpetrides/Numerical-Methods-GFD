@@ -1069,12 +1069,14 @@ A\in\mathbb{R}^{9\times9},
 
 \noindent
 Οι οριακές συνθήκες Neumann καθορίζουν
-τη χωρική παράγωγο στα δύο άκρα:
+τη χωρική παράγωγο στα δύο άκρα.
+Για τη διερεύνηση της μεθόδου, θεωρούμε
+τις ακόλουθες σταθερές οριακές συνθήκες:
 
 \[
-\frac{\partial u}{\partial x}(0,t)=g_0(t),
+\frac{\partial u}{\partial x}(0,t)=5,
 \qquad
-\frac{\partial u}{\partial x}(L,t)=g_L(t).
+\frac{\partial u}{\partial x}(L,t)=-3.
 \]
 
 \noindent
@@ -1096,15 +1098,15 @@ A\in\mathbb{R}^{9\times9},
 \[
 \begin{aligned}
 \frac{u_1^{j+1}-\textcolor{red}{u_{-1}^{j+1}}}{2h}
-=g_0(t_{j+1})
+=5
 &\quad\Longrightarrow\quad
 \textcolor{red}{u_{-1}^{j+1}}
-=u_1^{j+1}-2hg_0(t_{j+1}),\\[6pt]
+=u_1^{j+1}-10h,\\[6pt]
 \frac{\textcolor{red}{u_{N_x}^{j+1}}-u_{N_x-2}^{j+1}}{2h}
-=g_L(t_{j+1})
+=-3
 &\quad\Longrightarrow\quad
 \textcolor{red}{u_{N_x}^{j+1}}
-=u_{N_x-2}^{j+1}+2hg_L(t_{j+1}).
+=u_{N_x-2}^{j+1}-6h.
 \end{aligned}
 \]
 
@@ -1125,14 +1127,14 @@ A\in\mathbb{R}^{9\times9},
 Αντικαθιστώντας το εικονικό σημείο, έχουμε:
 
 \[
--r\left(u_1^{j+1}-2hg_0(t_{j+1})\right)
+-r\left(u_1^{j+1}-10h\right)
 +(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
 \]
 
 \[
 \boxed{
 (1+2r)u_0^{j+1}-2ru_1^{j+1}
-=u_0^j-2rhg_0(t_{j+1})
+=u_0^j-10rh
 }
 \]
 
@@ -1156,14 +1158,14 @@ A\in\mathbb{R}^{9\times9},
 \[
 -ru_{N_x-2}^{j+1}
 +(1+2r)u_{N_x-1}^{j+1}
--r\left(u_{N_x-2}^{j+1}+2hg_L(t_{j+1})\right)
+-r\left(u_{N_x-2}^{j+1}-6h\right)
 =u_{N_x-1}^j.
 \]
 
 \[
 \boxed{
 -2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
-=u_{N_x-1}^j+2rhg_L(t_{j+1})
+=u_{N_x-1}^j-6rh
 }
 \]
 
@@ -1189,7 +1191,7 @@ A\in\mathbb{R}^{9\times9},
 
 \[
 \boxed{
-A\mathbf{u}^{j+1}=\mathbf{u}^j+\mathbf{b}^{j+1}
+A\mathbf{u}^{j+1}=\mathbf{u}^j+\mathbf{b}
 }
 \]
 
@@ -1213,13 +1215,13 @@ A=
 \]
 
 \[
-\mathbf{b}^{j+1}=2rh
+\mathbf{b}=2rh
 \begin{pmatrix}
-\textcolor{red}{-g_0(t_{j+1})}\\
+\textcolor{red}{-5}\\
 0\\
 \vdots\\
 0\\
-\textcolor{red}{g_L(t_{j+1})}
+\textcolor{red}{-3}
 \end{pmatrix}.
 \]
 
@@ -1229,7 +1231,7 @@ A=
 \[
 A\in\mathbb{R}^{N_x\times N_x},
 \qquad
-\mathbf{u}^j,\mathbf{b}^{j+1}\in\mathbb{R}^{N_x\times1}.
+\mathbf{u}^j,\mathbf{b}\in\mathbb{R}^{N_x\times1}.
 \]
 
 \noindent
@@ -1241,22 +1243,27 @@ $-2r$ προκύπτουν από την αντικατάσταση
 \vspace{1em}
 \noindent
 Στην περίπτωση των ομογενών συνθηκών
-Neumann, $g_0(t)=g_L(t)=0$, οπότε
-$\mathbf{b}^{j+1}=\mathbf{0}$ και η μέθοδος γράφεται:
+Neumann (μηδενικές παράγωγοι και στα δύο άκρα), οπότε
+$\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
 
 \[
 \boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j}
 \]
 
 \noindent
-Ο πίνακας $A$ κατασκευάζεται μία φορά,
-πριν από τη χρονική επανάληψη. Όταν οι
-συνθήκες Neumann είναι σταθερές στον χρόνο,
-το διάνυσμα $\mathbf{b}$ υπολογίζεται επίσης
-μία φορά. Όταν μεταβάλλονται με τον χρόνο,
-το διάνυσμα $\mathbf{b}^{j+1}$ υπολογίζεται
-σε κάθε χρονικό βήμα με τις τιμές των
-παραγώγων στη νέα χρονική στάθμη $t_{j+1}$.
+Ο πίνακας $A$ και το διάνυσμα $\mathbf{b}$
+κατασκευάζονται μία φορά, πριν από τη χρονική
+επανάληψη, καθώς οι συγκεκριμένες οριακές
+συνθήκες είναι σταθερές στον χρόνο.
+
+\medskip
+\noindent
+Αν οι οριακές παράγωγοι μεταβάλλονται
+με τον χρόνο, ο πίνακας $A$ παραμένει
+ο ίδιος, αλλά το διάνυσμα $\mathbf{b}^{j+1}$
+υπολογίζεται σε κάθε χρονικό βήμα με τις
+γνωστές τιμές των παραγώγων στη νέα χρονική
+στάθμη $t_{j+1}$, όπως στο Παράδειγμα 4.
 
 \newpage
 
