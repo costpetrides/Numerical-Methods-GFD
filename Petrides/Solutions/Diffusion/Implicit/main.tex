@@ -70,153 +70,166 @@
 
 
 
-\section{Εξίσωση Διάχυσης -- Έμμεσες Μέθοδοι σε Μορφή Πινάκων}
-\noindent
-Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης
-\[
-u_t=D u_{xx},\qquad a\le x\le b,\quad 0\le t\le T,\quad D>0.
-\]
-Για απλότητα στα παραδείγματα θεωρούμε $D=1$.
-\[
-h=\frac{b-a}{N_x-1},\qquad k=\frac{T}{N_t-1},
-\qquad r=\frac{Dk}{h^2}.
-\]
-\[
-x_i=a+ih,\quad i=0,\ldots,N_x-1,\qquad
-t_j=jk,\quad j=0,\ldots,N_t-1.
-\]
-\[
-u_i^j\simeq u(x_i,t_j).
-\]
-Όπως στη μέθοδο FTCS σε μορφή πινάκων, ορίζουμε $L$ και $R$
-τον αριθμό των σημείων που εξαιρούνται από το αριστερό και το δεξί άκρο.
-\[
-i=L,\ldots,N_x-R-1,\qquad N=N_x-L-R.
-\]
-\[
-\mathbf{u}^j=(u_L^j,u_{L+1}^j,\ldots,u_{N_x-R-1}^j)^{\mathsf T}
-\in\mathbb R^N.
-\]
-\begin{center}
-\begin{tabular}{c|cc|c}
-Οριακές συνθήκες &$L$&$R$&$N$\\ \hline
-Dirichlet -- Dirichlet&1&1&$N_x-2$\\
-Dirichlet -- Neumann&1&0&$N_x-1$\\
-Neumann -- Dirichlet&0&1&$N_x-1$\\
-Neumann -- Neumann&0&0&$N_x$
-\end{tabular}
-\end{center}
-\noindent
-Στη MATLAB: \texttt{i = L+1:Nx-R}. Στην Python:
-\texttt{i = np.arange(L,nx-R)} ή \texttt{L:nx-R} με slicing.
-Ο τελευταίος δείκτης στην Python είναι $N_x-R-1$.
+\section{Εξίσωση Διάχυσης BTCS}
 
-\newpage
+\noindent
+Για τη μονοδιάστατη εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=
+D\frac{\partial^2u}{\partial x^2},
+\qquad a\leq x\leq b,\quad 0\leq t\leq T.
+\]
+
+\vspace{1em}
+\noindent
+Ορίζουμε το χωρικό και το χρονικό βήμα:
+
+\[
+h=\frac{b-a}{N_x-1},
+\qquad
+k=\frac{T}{N_t-1}.
+\]
+
+\[
+x_i=a+ih,\quad i=0,1,\ldots,N_x-1,
+\qquad
+t_j=jk,\quad j=0,1,\ldots,N_t-1.
+\]
 
 \subsection{Μέθοδος BTCS 1D σε Μορφή Πινάκων}
+
 \noindent
-Η χρονική παράγωγος προσεγγίζεται με οπίσθια διαφορά στο $t_{j+1}$ και η χωρική παράγωγος με κεντρική διαφορά στην ίδια χρονική στάθμη.
+Στη μέθοδο BTCS (\textlatin{Backward Time Centered Space}),
+η χρονική παράγωγος προσεγγίζεται με οπίσθια
+διαφορά στη χρονική στάθμη $j+1$:
+
 \[
-\frac{u_i^{j+1}-u_i^j}{k}=
-\frac{D}{h^2}(u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}).
+\left.\frac{\partial u}{\partial t}\right|_i^{j+1}
+\approx\frac{u_i^{j+1}-u_i^j}{k}.
 \]
-Πολλαπλασιάζοντας με $k$ και ομαδοποιώντας:
+
+\vspace{1em}
+\noindent
+Η δεύτερη χωρική παράγωγος προσεγγίζεται
+με κεντρικές διαφορές στην ίδια χρονική στάθμη:
+
 \[
-\boxed{-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
-=u_i^j.}
+\left.\frac{\partial^2u}{\partial x^2}\right|_i^{j+1}
+\approx
+\frac{u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}}{h^2}.
 \]
-Επομένως σε κάθε χρονική στάθμη επιλύουμε το γραμμικό σύστημα
+
+\vspace{1em}
+\noindent
+Αντικαθιστώντας στην εξίσωση διάχυσης:
+
 \[
-\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j+\mathbf{b}^{j+1}.}
+\frac{u_i^{j+1}-u_i^j}{k}
+=
+D\frac{u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}}{h^2}.
 \]
-Οι σταθεροί πίνακες κατασκευάζονται πριν από τον χρονικό βρόχο.
-Δεν υπολογίζουμε τον αντίστροφο πίνακα.
+
+\vspace{1em}
+\noindent
+Πολλαπλασιάζοντας με $k$ και θέτοντας
+$r=Dk/h^2$, έχουμε:
+
+\[
+u_i^{j+1}-u_i^j
+=
+ru_{i-1}^{j+1}-2ru_i^{j+1}+ru_{i+1}^{j+1}.
+\]
+
+\vspace{1em}
+\noindent
+Μεταφέροντας τους όρους της νέας χρονικής
+στάθμης στο αριστερό μέλος:
+
+\begin{equation}
+\boxed{
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}=u_i^j
+}
+\end{equation}
+
+\[
+\underbrace{\color{green!50!black}
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+}_{\text{Νέα χρονική στάθμη}}
+=
+\underbrace{\color{blue}u_i^j}_{\text{Γνωστή τιμή}}.
+\]
+
+\vspace{1em}
+\noindent
+Σε αντίθεση με τη μέθοδο FTCS, οι άγνωστες
+εσωτερικές τιμές της νέας χρονικής στάθμης
+είναι συζευγμένες. Επομένως, σε κάθε χρονικό
+βήμα επιλύουμε ένα σύστημα γραμμικών εξισώσεων.
 
 \subsubsection{Ευστάθεια της Μεθόδου BTCS}
-Για ανάλυση von Neumann θέτουμε $u_i^j=G^j e^{\mathrm{i}i\theta}$.
-Χρησιμοποιώντας $e^{\mathrm{i}\theta}+e^{-\mathrm{i}\theta}
-=2\cos\theta$ προκύπτει
+
+\noindent
+Θέτοντας $u_i^j=G^j e^{\mathrm{i}i\theta}$,
+στη διακριτοποιημένη εξίσωση προκύπτει:
+
+\[
+G[1+2r-r(e^{-\mathrm{i}\theta}+e^{\mathrm{i}\theta})]=1.
+\]
+
 \[
 G=\frac{1}{1+4r\sin^2(\theta/2)}.
 \]
-Για $r\ge0$ ισχύει $|G|\le1$. Η μέθοδος είναι άνευ όρων
-ευσταθής για το πρόβλημα διάχυσης, αλλά η ακρίβεια εξαρτάται
-από τα $h,k$. Το σφάλμα διακριτοποίησης είναι
-$O(k+h^2)$ στο εσωτερικό.
 
+\vspace{1em}
+\noindent
+Για $r\geq0$ ισχύει $|G|\leq1$.
+Η μέθοδος είναι άνευ όρων ευσταθής για
+τη γραμμική εξίσωση διάχυσης. Η ακρίβεια
+στο εσωτερικό είναι $O(k+h^2)$.
+
+\newpage
 
 \subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
 
+\noindent
+Στις οριακές συνθήκες Dirichlet οι τιμές
+της λύσης στα δύο άκρα είναι γνωστές.
+Επομένως, σε κάθε χρονικό βήμα υπολογίζουμε
+μόνο τις τιμές στα εσωτερικά σημεία.
+
 \vspace{1em}
 \noindent
-\textbf{1. Διακριτοποίηση για $N_x=5$ χωρικά σημεία}
+\textbf{1. Κατασκευή του συστήματος BTCS}
 
 \medskip
 \noindent
-Θεωρούμε πέντε χωρικά σημεία, από τα οποία
-τα δύο ακραία είναι γνωστά λόγω των συνθηκών
-Dirichlet. Οι άγνωστοι είναι οι τιμές στα
-$i=1,2,3$.
+Έστω χωροχρονικό πλέγμα με $N_x=5$
+χωρικά σημεία και $N_t=6$ χρονικά σημεία:
+
+\[
+i=0,1,2,3,4,\qquad j=0,1,2,3,4,5.
+\]
+
+\vspace{1em}
+\noindent
+Τα εσωτερικά χωρικά σημεία είναι $i=1,2,3$.
+Εφαρμόζοντας τη μέθοδο BTCS στα τρία
+εσωτερικά σημεία, προκύπτουν:
 
 \[
 \begin{aligned}
-(1+2r)u_1^{j+1}-ru_2^{j+1}
-&=u_1^j+ru_0^{j+1},\\[6pt]
--ru_1^{j+1}+(1+2r)u_2^{j+1}-ru_3^{j+1}
-&=u_2^j,\\[6pt]
--ru_2^{j+1}+(1+2r)u_3^{j+1}
-&=u_3^j+ru_4^{j+1}.
+\color{red}{-ru_0^{j+1}}+(1+2r)u_1^{j+1}-ru_2^{j+1}&=u_1^j,\\[6pt]
+-ru_1^{j+1}+(1+2r)u_2^{j+1}-ru_3^{j+1}&=u_2^j,\\[6pt]
+-ru_2^{j+1}+(1+2r)u_3^{j+1}\color{red}{-ru_4^{j+1}}&=u_3^j.
 \end{aligned}
-\]
-
-\vspace{2em}
-\noindent
-\textbf{2. Διαχωρισμός των οριακών συνθηκών}
-
-\medskip
-\noindent
-Ο πίνακας των συντελεστών πριν από τον
-διαχωρισμό των γνωστών οριακών τιμών είναι:
-
-\[
-\widetilde A=
-\left(
-\begin{array}{c|ccc|c}
-\color{red}{-r}&1+2r&-r&0&\color{red}{0}\\
-\color{red}{0}&-r&1+2r&-r&\color{red}{0}\\
-\color{red}{0}&0&-r&1+2r&\color{red}{-r}
-\end{array}
-\right)_{3\times5}.
 \]
 
 \vspace{1em}
 \noindent
-Μεταφέρουμε τους όρους των γνωστών οριακών
-τιμών στο δεξί μέλος. Επομένως:
-
-\[
-\resizebox{\linewidth}{!}{$\displaystyle
-\underbrace{\begin{pmatrix}1+2r&-r&0\\-r&1+2r&-r\\0&-r&1+2r\end{pmatrix}}_{3\times3}
-\underbrace{\begin{pmatrix}u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\end{pmatrix}}_{3\times1}
-=
-
-\underbrace{\begin{pmatrix}u_1^{j}\\u_2^{j}\\u_3^{j}\end{pmatrix}}_{3\times1}
-+
-\underbrace{r\begin{pmatrix}u_0^{j+1}\\0\\u_4^{j+1}\end{pmatrix}}_{3\times1}
-$}
-\]
-
-\vspace{2em}
-\noindent
-\textbf{3. Χρονική εξέλιξη της λύσης}
-
-\medskip
-\noindent
-Οι γνωστές τιμές της στήλης $j$ και οι
-οριακές τιμές χρησιμοποιούνται για την
-κατασκευή του δεξιού μέλους. Οι νέες τιμές
-της στήλης $j+1$ υπολογίζονται ταυτόχρονα
-με την επίλυση του γραμμικού συστήματος.
+Οι κόκκινοι όροι είναι γνωστοί από τις
+οριακές συνθήκες στη χρονική στάθμη $j+1$.
 
 \begin{center}
 \begin{tikzpicture}[
@@ -292,33 +305,381 @@ $}
 \end{tikzpicture}
 \end{center}
 
-\vspace{2em}
+\newpage
+
 \noindent
-\textbf{4. Γενίκευση για $N_x$ χωρικά σημεία}
+\textbf{2. Διατύπωση σε μορφή πινάκων}
 
 \medskip
 \noindent
+Συγκεντρώνουμε όλες τις χωρικές τιμές
+της νέας χρονικής στάθμης και τις εσωτερικές
+τιμές της προηγούμενης στα διανύσματα:
 
 \[
-u_0^j=g_L(t_j),\qquad u_{N_x-1}^j=g_R(t_j).
+\mathbf{u}_{\mathrm{full}}^{j+1}
+=
+\begin{pmatrix}
+\color{red}{u_0^{j+1}}\\
+\color{green!50!black}{u_1^{j+1}}\\
+\color{green!50!black}{u_2^{j+1}}\\
+\color{green!50!black}{u_3^{j+1}}\\
+\color{red}{u_4^{j+1}}
+\end{pmatrix}_{5\times1}
+\qquad
+\textcolor{blue}{
+\mathbf{u}_{\mathrm{int}}^j=
+\begin{pmatrix}u_1^j\\u_2^j\\u_3^j\end{pmatrix}_{3\times1}
+}
 \]
-Για $L=R=1$ και $N=N_x-2$:
+
+\vspace{1em}
+\noindent
+Οι τρεις εξισώσεις γράφονται:
+
+\begin{equation}
+\boxed{\widetilde{A}\mathbf{u}_{\mathrm{full}}^{j+1}
+=\mathbf{u}_{\mathrm{int}}^j}
+\end{equation}
+
 \[
-A=\begin{pmatrix}
+\underbrace{
+\begin{pmatrix}
+\color{red}{-r}&1+2r&-r&0&0\\
+0&-r&1+2r&-r&0\\
+0&0&-r&1+2r&\color{red}{-r}
+\end{pmatrix}
+}_{3\times5}
+\underbrace{
+\begin{pmatrix}
+\color{red}{u_0^{j+1}}\\
+u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\\
+\color{red}{u_4^{j+1}}
+\end{pmatrix}
+}_{5\times1}
+=
+\underbrace{
+\begin{pmatrix}u_1^j\\u_2^j\\u_3^j\end{pmatrix}
+}_{3\times1}.
+\]
+
+\vspace{2em}
+\noindent
+\textbf{3. Διαχωρισμός των οριακών συνθηκών}
+
+\medskip
+\noindent
+Η πρώτη και η τελευταία στήλη του
+πίνακα $\widetilde{A}$ αντιστοιχούν
+στις γνωστές οριακές τιμές.
+
+\[
+\widetilde{A}=
+\left(
+\begin{array}{c|ccc|c}
+\color{red}{-r}&1+2r&-r&0&\color{red}{0}\\
+\color{red}{0}&-r&1+2r&-r&\color{red}{0}\\
+\color{red}{0}&0&-r&1+2r&\color{red}{-r}
+\end{array}
+\right).
+\]
+
+\vspace{1em}
+\noindent
+Οι τρεις εσωτερικές στήλες σχηματίζουν
+τον τετραγωνικό τριδιαγώνιο πίνακα:
+
+\[
+\boxed{A=
+\begin{pmatrix}
+1+2r&-r&0\\
+-r&1+2r&-r\\
+0&-r&1+2r
+\end{pmatrix}_{3\times3}}
+\]
+
+\vspace{1em}
+\noindent
+Μεταφέρουμε τους όρους των οριακών τιμών
+στο δεξί μέλος:
+
+\[
+\mathbf{b}^{j+1}
+=
+\begin{pmatrix}r\\0\\0\end{pmatrix}u_0^{j+1}
++
+\begin{pmatrix}0\\0\\r\end{pmatrix}u_4^{j+1}.
+\]
+
+\[
+\boxed{\mathbf{b}^{j+1}
+=
+\begin{pmatrix}ru_0^{j+1}\\0\\ru_4^{j+1}\end{pmatrix}_{3\times1}}
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, το σύστημα γράφεται:
+
+\begin{equation}
+\boxed{A\mathbf{u}_{\mathrm{int}}^{j+1}
+=\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}^{j+1}}
+\end{equation}
+
+\vspace{1em}
+\noindent
+ή αναλυτικά:
+
+\[
+\underbrace{
+\begin{pmatrix}1+2r&-r&0\\-r&1+2r&-r\\0&-r&1+2r\end{pmatrix}
+}_{3\times3}
+\underbrace{
+\begin{pmatrix}u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\end{pmatrix}
+}_{3\times1}
+=
+\underbrace{
+\begin{pmatrix}u_1^j\\u_2^j\\u_3^j\end{pmatrix}
+}_{3\times1}
++
+\underbrace{
+\begin{pmatrix}\color{red}{ru_0^{j+1}}\\0\\\color{red}{ru_4^{j+1}}\end{pmatrix}
+}_{3\times1}.
+\]
+
+\newpage
+
+\noindent
+\textbf{4. Χρονική εξέλιξη της λύσης}
+
+\medskip
+\noindent
+Οι τιμές της συνάρτησης $u$ αποθηκεύονται
+σε έναν πίνακα διαστάσεων $N_x\times N_t$.
+Σε κάθε χρονικό βήμα κατασκευάζουμε το
+δεξί μέλος από τη γνωστή στήλη $j$ και τις
+οριακές τιμές της στήλης $j+1$.
+Οι νέες εσωτερικές τιμές υπολογίζονται
+ταυτόχρονα με την επίλυση του συστήματος.
+
+\begin{center}
+\begin{tikzpicture}[
+    x=1.4cm,
+    y=1.1cm,
+    cell/.style={
+        minimum width=1.3cm,
+        minimum height=1cm,
+        rounded corners=3pt,
+        font=\large
+    }
+]
+
+% Time indices
+\foreach \j in {0,...,5}{
+    \node at (\j,0.9) {$j=\j$};
+}
+
+% Space indices
+\foreach \i in {0,...,4}{
+    \node at (-1,-\i) {$i=\i$};
+}
+
+% Solution matrix
+\foreach \i in {0,...,4}{
+    \foreach \j in {0,...,5}{
+
+        \ifnum\i=0
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\i=4
+            \node[cell,fill=red!12,text=red!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j<2
+            \node[cell,fill=blue!12,text=blue!80!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else\ifnum\j=2
+            \node[cell,fill=green!15,text=green!50!black]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \else
+            \node[cell,fill=gray!10,text=gray]
+            at (\j,-\i) {$u_{\i}^{\j}$};
+
+        \fi\fi\fi\fi
+    }
+}
+
+% Previous time step
+\draw[
+    blue,
+    very thick,
+    rounded corners=4pt
+]
+(0.49,0.49) rectangle (1.51,-4.49);
+
+% Next time step
+\draw[
+    green!60!black,
+    very thick,
+    rounded corners=4pt
+]
+(1.49,-0.51) rectangle (2.51,-3.49);
+
+% Time evolution arrow
+\draw[
+    -{Stealth[length=3mm]},
+    thick
+]
+(1,1.25) -- (1,1.65) -- (2,1.65) -- (2,1.25);
+
+\node at (1.5,2.05) {
+    $j=1\longrightarrow j+1=2$
+};
+
+% Matrix FTCS equation
+\node[font=\large] at (2.5,-5.2) {
+    $A\mathbf{u}_{\mathrm{int}}^{2}=\mathbf{u}_{\mathrm{int}}^{1}+\mathbf{b}^{2}$
+};
+
+% Legend
+\node[text=red!80!black,font=\small] at (0,-6) {
+    $\bullet$ Οριακές τιμές
+};
+
+\node[text=blue!80!black,font=\small] at (2.5,-6) {
+    $\bullet$ Γνωστές τιμές
+};
+
+\node[text=green!50!black,font=\small] at (5,-6) {
+    $\bullet$ Νέες τιμές
+};
+
+\end{tikzpicture}
+\end{center}
+
+\vspace{1em}
+\noindent
+Για $N_t=6$, έχουμε $N_t-1=5$ συστήματα:
+
+\[
+\begin{aligned}
+A\mathbf{u}_{\mathrm{int}}^1&=\mathbf{u}_{\mathrm{int}}^0+\mathbf{b}^1,\\[6pt]
+A\mathbf{u}_{\mathrm{int}}^2&=\mathbf{u}_{\mathrm{int}}^1+\mathbf{b}^2,\\[6pt]
+A\mathbf{u}_{\mathrm{int}}^3&=\mathbf{u}_{\mathrm{int}}^2+\mathbf{b}^3,\\[6pt]
+A\mathbf{u}_{\mathrm{int}}^4&=\mathbf{u}_{\mathrm{int}}^3+\mathbf{b}^4,\\[6pt]
+A\mathbf{u}_{\mathrm{int}}^5&=\mathbf{u}_{\mathrm{int}}^4+\mathbf{b}^5.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+Ο πίνακας $A$ παραμένει σταθερός.
+Το διάνυσμα $\mathbf b^{j+1}$ μεταβάλλεται
+μόνο εάν οι οριακές τιμές εξαρτώνται από τον χρόνο.
+
+\newpage
+
+\noindent
+\textbf{5. Γενίκευση για $N_x$ χωρικά σημεία}
+
+\medskip
+\noindent
+Ορίζουμε $L$ και $R$ ως τον αριθμό
+των σημείων που εξαιρούνται από το
+αριστερό και το δεξί άκρο αντίστοιχα.
+
+\[
+i=L,\ldots,N_x-R-1,\qquad N=N_x-L-R.
+\]
+
+\noindent
+Για δύο συνθήκες Dirichlet έχουμε $L=R=1$
+και $N=N_x-2$.
+
+\[
+\resizebox{\linewidth}{!}{$\displaystyle
+\underbrace{
+\begin{pmatrix}
 1+2r&-r&0&\cdots&0\\
 -r&1+2r&-r&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&-r&1+2r&-r\\
+0&-r&1+2r&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&-r\\
 0&\cdots&0&-r&1+2r
-\end{pmatrix}_{N\times N}.
+\end{pmatrix}
+}_{N\times N}
+\underbrace{
+\begin{pmatrix}u_1^{j+1}\\u_2^{j+1}\\\vdots\\u_{N_x-2}^{j+1}\end{pmatrix}
+}_{N\times1}
+=
+\underbrace{
+\begin{pmatrix}u_1^j\\u_2^j\\\vdots\\u_{N_x-2}^j\end{pmatrix}
+}_{N\times1}
++
+\underbrace{
+\begin{pmatrix}ru_0^{j+1}\\0\\\vdots\\ru_{N_x-1}^{j+1}\end{pmatrix}
+}_{N\times1}
+$}
 \]
 
-Με $\mathbf e_1,\mathbf e_N$ τα μοναδιαία διανύσματα:
+\vspace{2em}
+\noindent
+\textbf{Σημείωση:}
+Ο πίνακας $A$ είναι τριδιαγώνιος με:
+
 \[
-\mathbf{b}^{j+1}=r[g_L(t_{j+1})\mathbf e_1+g_R(t_{j+1})\mathbf e_N].
+\begin{aligned}
+\text{Άνω διαγώνιος:}\quad &-r,\\
+\text{Κύρια διαγώνιος:}\quad &1+2r,\\
+\text{Κάτω διαγώνιος:}\quad &-r.
+\end{aligned}
 \]
-Για σταθερές οριακές τιμές το διάνυσμα $\mathbf{b}$ είναι σταθερό
-και ορίζεται πριν από τον χρονικό βρόχο.
+
+\vspace{1em}
+\noindent
+Κατασκευάζουμε τον πίνακα μία φορά,
+πριν από τον χρονικό βρόχο.
+Δεν υπολογίζουμε τον αντίστροφο πίνακα.
+
+\vspace{1em}
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{L = R = 1}
+\codeline{N = Nx-L-R}
+\codeline{i = np.arange(L,Nx-R)}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csc')}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1; R = 1;}
+\codeline{N = Nx-L-R;}
+\codeline{i = L+1:Nx-R;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\end{minipage}
+
+\vspace{1em}
+\noindent
+Στην Python, ο τελευταίος δείκτης είναι
+$N_x-R-1$, ενώ στο slicing γράφουμε
+\texttt{L:Nx-R}. Στη MATLAB γράφουμε
+\texttt{L+1:Nx-R}.
+
+\newpage
 
 \begin{examplebox}
 
@@ -360,7 +721,8 @@ A\in\mathbb R^{9\times9},
 \medskip
 \codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
 \codeline{}
 \codeline{a, z = 0, 1}
 \codeline{T, h, k = 0.1, 0.1, 0.001}
@@ -509,7 +871,8 @@ A\in\mathbb R^{9\times9},
 \medskip
 \codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
 \codeline{}
 \codeline{a, z = 0, 1}
 \codeline{T, h, k = 0.1, 0.1, 0.001}
@@ -520,7 +883,8 @@ A\in\mathbb R^{9\times9},
 \codeline{}
 \codeline{u = np.full((Nx,Nt),np.nan)}
 \codeline{u[:,0] = 20+40*x}
-\codeline{u[0,:] = 20+10*np.sin(20*np.pi*t)}
+\codeline{u[0,:] = (20+10*}
+\codeline[1]{np.sin(20*np.pi*t))}
 \codeline{u[-1,:] = 60+100*t}
 \codeline{}
 \codeline{L, R = 1, 1}
@@ -669,7 +1033,8 @@ A\in\mathbb R^{11\times11},
 \medskip
 \codeline{import numpy as np}
 \codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
 \codeline{}
 \codeline{a, z = 0, 1}
 \codeline{T, h, k = 0.1, 0.1, 0.001}
@@ -807,755 +1172,5 @@ $u_x(0,t)=10$, $u_x(1,t)=10+20t$.
 \end{examplebox}
 
 
-\newpage
 
-\subsection{Μέθοδος Crank--Nicolson 1D σε Μορφή Πινάκων}
-\noindent
-Η χωρική παράγωγος προσεγγίζεται από τον μέσο όρο των κεντρικών διαφορών στις χρονικές στάθμες $j$ και $j+1$.
-\[
-\frac{u_i^{j+1}-u_i^j}{k}=
-\frac{D}{2h^2}(u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}
-+u_{i-1}^{j}-2u_i^j+u_{i+1}^j).
-\]
-Πολλαπλασιάζοντας με $k$ και ομαδοποιώντας:
-\[
-\boxed{-r/2u_{i-1}^{j+1}+(1+r)u_i^{j+1}-r/2u_{i+1}^{j+1}
-=\frac r2 u_{i-1}^j+(1-r)u_i^j+\frac r2 u_{i+1}^j.}
-\]
-Επομένως σε κάθε χρονική στάθμη επιλύουμε το γραμμικό σύστημα
-\[
-\boxed{A\mathbf{u}^{j+1}=B\mathbf{u}^j+\mathbf{b}^j.}
-\]
-Οι σταθεροί πίνακες κατασκευάζονται πριν από τον χρονικό βρόχο.
-Δεν υπολογίζουμε τον αντίστροφο πίνακα.
-
-\subsubsection{Ευστάθεια της Μεθόδου Crank--Nicolson}
-Για ανάλυση von Neumann θέτουμε $u_i^j=G^j e^{\mathrm{i}i\theta}$.
-Χρησιμοποιώντας $e^{\mathrm{i}\theta}+e^{-\mathrm{i}\theta}
-=2\cos\theta$ προκύπτει
-\[
-G=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}.
-\]
-Για $r\ge0$ ισχύει $|G|\le1$. Η μέθοδος είναι άνευ όρων
-ευσταθής για το πρόβλημα διάχυσης, αλλά η ακρίβεια εξαρτάται
-από τα $h,k$. Το σφάλμα διακριτοποίησης είναι
-$O(k^2+h^2)$ στο εσωτερικό.
-Για μεγάλα $r$ ο συντελεστής ενίσχυσης μπορεί να είναι αρνητικός και να εμφανιστούν αριθμητικές ταλαντώσεις.
-
-\subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
-
-\vspace{1em}
-\noindent
-\textbf{1. Διακριτοποίηση για $N_x=5$ χωρικά σημεία}
-
-\medskip
-\noindent
-Θεωρούμε πέντε χωρικά σημεία, από τα οποία
-τα δύο ακραία είναι γνωστά λόγω των συνθηκών
-Dirichlet. Οι άγνωστοι είναι οι τιμές στα
-$i=1,2,3$.
-
-\[
-\begin{aligned}
-(1+r)u_1^{j+1}-r/2u_2^{j+1}
-&=(1-r)u_1^j+\frac r2 u_2^j+\frac r2(u_0^j+u_0^{j+1}),\\[6pt]
--r/2u_1^{j+1}+(1+r)u_2^{j+1}-r/2u_3^{j+1}
-&=\frac r2 u_1^j+(1-r)u_2^j+\frac r2 u_3^j,\\[6pt]
--r/2u_2^{j+1}+(1+r)u_3^{j+1}
-&=\frac r2 u_2^j+(1-r)u_3^j+\frac r2(u_4^j+u_4^{j+1}).
-\end{aligned}
-\]
-
-\vspace{2em}
-\noindent
-\textbf{2. Διαχωρισμός των οριακών συνθηκών}
-
-\medskip
-\noindent
-Ο πίνακας των συντελεστών πριν από τον
-διαχωρισμό των γνωστών οριακών τιμών είναι:
-
-\[
-\widetilde A=
-\left(
-\begin{array}{c|ccc|c}
-\color{red}{-r/2}&1+r&-r/2&0&\color{red}{0}\\
-\color{red}{0}&-r/2&1+r&-r/2&\color{red}{0}\\
-\color{red}{0}&0&-r/2&1+r&\color{red}{-r/2}
-\end{array}
-\right)_{3\times5}.
-\]
-
-\vspace{1em}
-\noindent
-Μεταφέρουμε τους όρους των γνωστών οριακών
-τιμών στο δεξί μέλος. Επομένως:
-
-\[
-\resizebox{\linewidth}{!}{$\displaystyle
-\underbrace{\begin{pmatrix}1+r&-r/2&0\\-r/2&1+r&-r/2\\0&-r/2&1+r\end{pmatrix}}_{3\times3}
-\underbrace{\begin{pmatrix}u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\end{pmatrix}}_{3\times1}
-=
-\underbrace{\begin{pmatrix}1-r&r/2&0\\r/2&1-r&r/2\\0&r/2&1-r\end{pmatrix}}_{3\times3}
-\underbrace{\begin{pmatrix}u_1^{j}\\u_2^{j}\\u_3^{j}\end{pmatrix}}_{3\times1}
-+
-\underbrace{\frac r2\begin{pmatrix}u_0^j+u_0^{j+1}\\0\\u_4^j+u_4^{j+1}\end{pmatrix}}_{3\times1}
-$}
-\]
-
-\vspace{2em}
-\noindent
-\textbf{3. Χρονική εξέλιξη της λύσης}
-
-\medskip
-\noindent
-Οι γνωστές τιμές της στήλης $j$ και οι
-οριακές τιμές χρησιμοποιούνται για την
-κατασκευή του δεξιού μέλους. Οι νέες τιμές
-της στήλης $j+1$ υπολογίζονται ταυτόχρονα
-με την επίλυση του γραμμικού συστήματος.
-
-\begin{center}
-\begin{tikzpicture}[
-    x=1.4cm,
-    y=1.1cm,
-    cell/.style={
-        minimum width=1.3cm,
-        minimum height=1cm,
-        rounded corners=3pt,
-        font=\large
-    }
-]
-
-% Time indices
-\foreach \j in {0,...,5}{
-    \node at (\j,0.9) {$j=\j$};
-}
-
-% Space indices
-\foreach \i in {0,...,4}{
-    \node at (-1,-\i) {$i=\i$};
-}
-
-% Solution matrix
-\foreach \i in {0,...,4}{
-    \foreach \j in {0,...,5}{
-
-        \ifnum\i=0
-            \node[cell,fill=red!12,text=red!80!black]
-            at (\j,-\i) {$u_{\i}^{\j}$};
-
-        \else\ifnum\i=4
-            \node[cell,fill=red!12,text=red!80!black]
-            at (\j,-\i) {$u_{\i}^{\j}$};
-
-        \else\ifnum\j=0
-            \node[cell,fill=blue!12,text=blue!80!black]
-            at (\j,-\i) {$u_{\i}^{\j}$};
-
-        \else\ifnum\j=1
-            \node[cell,fill=green!15,text=green!50!black]
-            at (\j,-\i) {$u_{\i}^{\j}$};
-
-        \else
-            \node[cell,fill=gray!10,text=gray]
-            at (\j,-\i) {$u_{\i}^{\j}$};
-
-        \fi\fi\fi\fi
-    }
-}
-
-% Blue border around first column (j=0)
-\draw[
-    blue,
-    very thick,
-    rounded corners=4pt
-]
-(-0.51,0.51) rectangle (0.51,-4.51);
-
-% Legend
-\node[text=red!80!black,font=\small] at (0,-5.2) {
-    $\bullet$ Οριακές συνθήκες
-};
-
-\node[text=blue!80!black,font=\small] at (2.5,-5.2) {
-    $\bullet$ Αρχικές συνθήκες
-};
-
-\node[text=green!50!black,font=\small] at (5,-5.2) {
-    $\bullet$ Νέες τιμές
-};
-
-\end{tikzpicture}
-\end{center}
-
-\vspace{2em}
-\noindent
-\textbf{4. Γενίκευση για $N_x$ χωρικά σημεία}
-
-\medskip
-\noindent
-
-\[
-u_0^j=g_L(t_j),\qquad u_{N_x-1}^j=g_R(t_j).
-\]
-Για $L=R=1$ και $N=N_x-2$:
-\[
-A=\begin{pmatrix}
-1+r&-r/2&0&\cdots&0\\
--r/2&1+r&-r/2&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&-r/2&1+r&-r/2\\
-0&\cdots&0&-r/2&1+r
-\end{pmatrix}_{N\times N}.
-\]
-\[
-B=\begin{pmatrix}
-1-r&r/2&0&\cdots&0\\
-r/2&1-r&r/2&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&r/2&1-r&r/2\\
-0&\cdots&0&r/2&1-r
-\end{pmatrix}_{N\times N}.
-\]
-Με $\mathbf e_1,\mathbf e_N$ τα μοναδιαία διανύσματα:
-\[
-\mathbf{b}^j=\frac r2\big[(g_L(t_j)+g_L(t_{j+1}))\mathbf e_1+
-(g_R(t_j)+g_R(t_{j+1}))\mathbf e_N\big].
-\]
-Για σταθερές οριακές τιμές το διάνυσμα $\mathbf{b}$ είναι σταθερό
-και ορίζεται πριν από τον χρονικό βρόχο.
-
-\begin{examplebox}
-
-\noindent
-\textbf{Παράδειγμα 4.}
-Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ για
-$T=0.1$, $h=0.1$, $k=0.001$, με
-\[
-u(x,0)=20+40x+30\sin(\pi x),
-\qquad u(0,t)=20,\quad u(1,t)=60.
-\]
-\vspace{1em}
-\noindent
-\textcolor{blue}{\textbf{\small Λύση:}}
-
-\medskip
-\noindent
-Έχουμε $N_x=11$, $N_t=101$, $r=0.1$, $L=R=1$, $N=9$.
-Ο πίνακας $A$ έχει κύρια διαγώνιο $1.1$
-και παραδιαγωνίους $-0.05$.
-Ο πίνακας $B$ έχει κύρια διαγώνιο $0.9$ και παραδιαγωνίους $0.05$.
-\[
-\mathbf{b}=r(20,0,\ldots,0,60)^{\mathsf T}.
-\]
-
-\vspace{1em}
-\noindent
-Οι διαστάσεις των πινάκων είναι:
-\[
-A,B\in\mathbb R^{9\times9},
-\qquad \mathbf{b},\mathbf{u}^j\in\mathbb R^{9\times1}.
-\]
-\newpage
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{import numpy as np}
-\codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
-\codeline{}
-\codeline{a, z = 0, 1}
-\codeline{T, h, k = 0.1, 0.1, 0.001}
-\codeline{x = np.arange(a,z+h/2,h)}
-\codeline{t = np.arange(0,T+k/2,k)}
-\codeline{Nx, Nt = len(x), len(t)}
-\codeline{r = k/h**2}
-\codeline{}
-\codeline{u = np.full((Nx,Nt),np.nan)}
-\codeline{u[:,0] = (20+40*x+}
-\codeline[1]{30*np.sin(np.pi*x))}
-\codeline{u[0,:] = 20}
-\codeline{u[-1,:] = 60}
-\codeline{}
-\codeline{L, R = 1, 1}
-\codeline{N = Nx-L-R}
-\codeline{i = np.arange(L,Nx-R)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{clc; clear; close all;}
-\codeline{}
-\codeline{a = 0; z = 1;}
-\codeline{T = 0.1; h = 0.1; k = 0.001;}
-\codeline{x = (a:h:z)';}
-\codeline{t = 0:k:T;}
-\codeline{Nx = numel(x);}
-\codeline{Nt = numel(t);}
-\codeline{r = k/h^2;}
-\codeline{}
-\codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+40*x+ ...}
-\codeline[1]{30*sin(pi*x);}
-\codeline{u(1,:) = 20;}
-\codeline{u(end,:) = 60;}
-\codeline{}
-\codeline{L = 1; R = 1;}
-\codeline{N = Nx-L-R;}
-\codeline{i = L+1:Nx-R;}
-\end{minipage}
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{e = np.ones(N)}
-\codeline{A = diags(}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='csc')}
-\codeline{B = diags(}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='csc')}
-\codeline{}
-\codeline{b = np.zeros(N)}
-\codeline{b[0] = r*20}
-\codeline{b[-1] = r*60}
-\codeline{}
-\codeline{for j in range(Nt-1):}
-\codeline[1]{u[i,j+1] = spsolve(}
-\codeline[2]{A,B@u[i,j]+b)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{e = ones(N,1);}
-\codeline{A = spdiags( ...}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{B = spdiags( ...}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{}
-\codeline{b = zeros(N,1);}
-\codeline{b(1) = r*20;}
-\codeline{b(end) = r*60;}
-\codeline{}
-\codeline{for j = 1:Nt-1}
-\codeline[1]{u(i,j+1) = A\(B*u(i,j)+b);}
-\codeline{end}
-\end{minipage}
-
-\vspace{2em}
-\noindent
-\textbf{Παρατήρηση:}
-Εναλλακτικά, χρησιμοποιώντας απευθείας τους δείκτες
-$L$ και $R$ στον χρονικό βρόχο:
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{for j in range(Nt-1):}
-\codeline[1]{u[L:Nx-R,j+1] = spsolve(}
-\codeline[2]{A,B@u[L:Nx-R,j]+b)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{for j = 1:Nt-1}
-\codeline[1]{u(L+1:Nx-R,j+1) = ...}
-\codeline[2]{A\(B*u(L+1:Nx-R,j)+b);}
-\codeline{end}
-\end{minipage}
-\end{examplebox}
-\newpage
-
-
-\begin{examplebox}
-
-\noindent
-\textbf{Παράδειγμα 5.}
-Ίδιο χωρικό και χρονικό πλέγμα, με αρχική συνθήκη
-$u(x,0)=20+40x$ και χρονικά μεταβαλλόμενες συνθήκες
-\[
-g_L(t)=20+10\sin(20\pi t),\qquad g_R(t)=60+100t.
-\]
-\vspace{1em}
-\noindent
-\textcolor{blue}{\textbf{\small Λύση:}}
-
-\medskip
-\noindent
-Οι πίνακες παραμένουν ίδιοι. Ορίζουμε τις τιμές των ορίων
-για όλες τις χρονικές στάθμες πριν από τον βρόχο.
-\[
-\mathbf{b}^j=\frac r2\begin{pmatrix}g_L(t_j)+g_L(t_{j+1})\\0\\\vdots\\0\\g_R(t_j)+g_R(t_{j+1})\end{pmatrix}.
-\]
-
-\vspace{1em}
-\noindent
-Οι διαστάσεις των πινάκων είναι:
-\[
-A,B\in\mathbb R^{9\times9},
-\qquad \mathbf{b},\mathbf{u}^j\in\mathbb R^{9\times1}.
-\]
-\newpage
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{import numpy as np}
-\codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
-\codeline{}
-\codeline{a, z = 0, 1}
-\codeline{T, h, k = 0.1, 0.1, 0.001}
-\codeline{x = np.arange(a,z+h/2,h)}
-\codeline{t = np.arange(0,T+k/2,k)}
-\codeline{Nx, Nt = len(x), len(t)}
-\codeline{r = k/h**2}
-\codeline{}
-\codeline{u = np.full((Nx,Nt),np.nan)}
-\codeline{u[:,0] = 20+40*x}
-\codeline{u[0,:] = 20+10*np.sin(20*np.pi*t)}
-\codeline{u[-1,:] = 60+100*t}
-\codeline{}
-\codeline{L, R = 1, 1}
-\codeline{N = Nx-L-R}
-\codeline{i = np.arange(L,Nx-R)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{clc; clear; close all;}
-\codeline{}
-\codeline{a = 0; z = 1;}
-\codeline{T = 0.1; h = 0.1; k = 0.001;}
-\codeline{x = (a:h:z)';}
-\codeline{t = 0:k:T;}
-\codeline{Nx = numel(x);}
-\codeline{Nt = numel(t);}
-\codeline{r = k/h^2;}
-\codeline{}
-\codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+40*x;}
-\codeline{u(1,:) = 20+10*sin(20*pi*t);}
-\codeline{u(end,:) = 60+100*t;}
-\codeline{}
-\codeline{L = 1; R = 1;}
-\codeline{N = Nx-L-R;}
-\codeline{i = L+1:Nx-R;}
-\end{minipage}
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{e = np.ones(N)}
-\codeline{A = diags(}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='csc')}
-\codeline{B = diags(}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='csc')}
-\codeline{}
-\codeline{b = np.zeros(N)}
-\codeline{}
-\codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = r/2*(u[0,j]+u[0,j+1])}
-\codeline[1]{b[-1] = r/2*(u[-1,j]+u[-1,j+1])}
-\codeline[1]{u[i,j+1] = spsolve(}
-\codeline[2]{A,B@u[i,j]+b)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{e = ones(N,1);}
-\codeline{A = spdiags( ...}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{B = spdiags( ...}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{}
-\codeline{b = zeros(N,1);}
-\codeline{}
-\codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = r/2*(u(1,j)+u(1,j+1));}
-\codeline[1]{b(end) = r/2*(u(end,j)+u(end,j+1));}
-\codeline[1]{u(i,j+1) = A\(B*u(i,j)+b);}
-\codeline{end}
-\end{minipage}
-\end{examplebox}
-\newpage
-
-
-\subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
-Θεωρούμε
-\[
-u_x(a,t)=g_L(t),\qquad u_x(b,t)=g_R(t).
-\]
-Οι κεντρικές διαφορές δίνουν, σε κάθε χρονική στάθμη $m$,
-\[
-\frac{u_1^m-u_{-1}^m}{2h}=g_L(t_m)
-\Rightarrow u_{-1}^m=u_1^m-2hg_L(t_m),
-\]
-\[
-\frac{u_{N_x}^m-u_{N_x-2}^m}{2h}=g_R(t_m)
-\Rightarrow u_{N_x}^m=u_{N_x-2}^m+2hg_R(t_m).
-\]
-Αντικαθιστώντας στη διακριτοποιημένη εξίσωση:
-\[
-(1+r)u_0^{j+1}-ru_1^{j+1}
-=(1-r)u_0^j+ru_1^j-rh[g_L(t_j)+g_L(t_{j+1})],
-\]
-\[
--ru_{N_x-2}^{j+1}+(1+r)u_{N_x-1}^{j+1}
-=ru_{N_x-2}^j+(1-r)u_{N_x-1}^j
-+rh[g_R(t_j)+g_R(t_{j+1})].
-\]
-Για $L=R=0$ έχουμε $N=N_x$ και
-\[
-A=\begin{pmatrix}
-1+r&-r&0&\cdots&0\\
--r/2&1+r&-r/2&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&-r/2&1+r&-r/2\\
-0&\cdots&0&-r&1+r
-\end{pmatrix}_{N\times N}.
-\]
-\[
-B=\begin{pmatrix}
-1-r&r&0&\cdots&0\\
-r/2&1-r&r/2&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&r/2&1-r&r/2\\
-0&\cdots&0&r&1-r
-\end{pmatrix}_{N\times N}.
-\]
-\[
-\mathbf{b}^j=rh[-(g_L(t_j)+g_L(t_{j+1}))\mathbf e_1+
-(g_R(t_j)+g_R(t_{j+1}))\mathbf e_N].
-\]
-Για μικτές συνθήκες τροποποιούμε μόνο τη γραμμή του άκρου
-Neumann και χρησιμοποιούμε τη συνεισφορά Dirichlet στο άλλο άκρο.
-Για ομογενείς συνθήκες Neumann ισχύει $\mathbf{b}=\mathbf 0$.
-
-\begin{examplebox}
-
-\noindent
-\textbf{Παράδειγμα 6.}
-Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ με
-$T=0.1$, $h=0.1$, $k=0.001$,
-\[
-u(x,0)=20+30\cos(\pi x),\qquad u_x(0,t)=u_x(1,t)=0.
-\]
-\vspace{1em}
-\noindent
-\textcolor{blue}{\textbf{\small Λύση:}}
-
-\medskip
-\noindent
-$N_x=11$, $N_t=101$, $r=0.1$, $L=R=0$, $N=11$.
-Οι δύο ακραίες γραμμές τροποποιούνται σύμφωνα με τις
-συνθήκες Neumann. Το διάνυσμα $\mathbf{b}$ είναι μηδενικό.
-
-\vspace{1em}
-\noindent
-Οι διαστάσεις των πινάκων είναι:
-\[
-A,B\in\mathbb R^{11\times11},
-\qquad \mathbf{b},\mathbf{u}^j\in\mathbb R^{11\times1}.
-\]
-\newpage
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{import numpy as np}
-\codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import spsolve}
-\codeline{}
-\codeline{a, z = 0, 1}
-\codeline{T, h, k = 0.1, 0.1, 0.001}
-\codeline{x = np.arange(a,z+h/2,h)}
-\codeline{t = np.arange(0,T+k/2,k)}
-\codeline{Nx, Nt = len(x), len(t)}
-\codeline{r = k/h**2}
-\codeline{}
-\codeline{u = np.full((Nx,Nt),np.nan)}
-\codeline{u[:,0] = 20+30*np.cos(np.pi*x)}
-\codeline{}
-\codeline{L, R = 0, 0}
-\codeline{N = Nx-L-R}
-\codeline{i = np.arange(L,Nx-R)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{clc; clear; close all;}
-\codeline{}
-\codeline{a = 0; z = 1;}
-\codeline{T = 0.1; h = 0.1; k = 0.001;}
-\codeline{x = (a:h:z)';}
-\codeline{t = 0:k:T;}
-\codeline{Nx = numel(x);}
-\codeline{Nt = numel(t);}
-\codeline{r = k/h^2;}
-\codeline{}
-\codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+30*cos(pi*x);}
-\codeline{}
-\codeline{L = 0; R = 0;}
-\codeline{N = Nx-L-R;}
-\codeline{i = L+1:Nx-R;}
-\end{minipage}
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{e = np.ones(N)}
-\codeline{A = diags(}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='lil')}
-\codeline{B = diags(}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
-\codeline[1]{[-1,0,1],shape=(N,N),}
-\codeline[1]{format='lil')}
-\codeline{A[0,1] = -r}
-\codeline{A[-1,-2] = -r}
-\codeline{A = A.tocsc()}
-\codeline{B[0,1] = r}
-\codeline{B[-1,-2] = r}
-\codeline{B = B.tocsc()}
-\codeline{}
-\codeline{b = np.zeros(N)}
-\codeline{}
-\codeline{for j in range(Nt-1):}
-\codeline[1]{u[i,j+1] = spsolve(}
-\codeline[2]{A,B@u[i,j]+b)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{e = ones(N,1);}
-\codeline{A = spdiags( ...}
-\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{B = spdiags( ...}
-\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
-\codeline[1]{[-1,0,1],N,N);}
-\codeline{A(1,2) = -r;}
-\codeline{A(end,end-1) = -r;}
-\codeline{B(1,2) = r;}
-\codeline{B(end,end-1) = r;}
-\codeline{}
-\codeline{b = zeros(N,1);}
-\codeline{}
-\codeline{for j = 1:Nt-1}
-\codeline[1]{u(i,j+1) = A\(B*u(i,j)+b);}
-\codeline{end}
-\end{minipage}
-
-\vspace{2em}
-\noindent
-\textbf{Παρατήρηση:}
-Εναλλακτικά, χρησιμοποιώντας απευθείας τους δείκτες
-$L$ και $R$ στον χρονικό βρόχο:
-\vspace{1em}
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{for j in range(Nt-1):}
-\codeline[1]{u[L:Nx-R,j+1] = spsolve(}
-\codeline[2]{A,B@u[L:Nx-R,j]+b)}
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{for j = 1:Nt-1}
-\codeline[1]{u(L+1:Nx-R,j+1) = ...}
-\codeline[2]{A\(B*u(L+1:Nx-R,j)+b);}
-\codeline{end}
-\end{minipage}
-\end{examplebox}
-\newpage
-
-
-\newpage
-
-\subsubsection{Ασκήσεις}
-\begin{examplebox}
-
-\noindent
-\textbf{Άσκηση 4.}
-Στο $[0,1]$, με $T=0.1$, $h=0.1$, $k=0.005$,
-να επιλυθεί η εξίσωση διάχυσης με
-$u(x,0)=20+40x+10\sin(\pi x)$,
-$u(0,t)=20$, $u(1,t)=60$.
-Να προσδιοριστούν οι πίνακες και το διάνυσμα οριακών συνθηκών.
-\end{examplebox}
-\begin{examplebox}
-
-\noindent
-\textbf{Άσκηση 5.}
-Για το ίδιο πλέγμα, $u(x,0)=20+10x^2$,
-$u(0,t)=20$, $u_x(1,t)=20$.
-Να προσδιοριστούν $L,R,N$ και να επιλυθεί το σύστημα.
-\end{examplebox}
-\begin{examplebox}
-
-\noindent
-\textbf{Άσκηση 6.}
-Για το ίδιο πλέγμα, $u(x,0)=20+10x$,
-$u_x(0,t)=10$, $u_x(1,t)=10+20t$.
-Να κατασκευαστεί το χρονικά μεταβαλλόμενο διάνυσμα οριακών συνθηκών.
-\end{examplebox}
-
-\subsection{Σύγκριση των Αριθμητικών Μεθόδων}
-\begin{center}
-\begin{tabular}{l|ccc}
- & FTCS & BTCS & Crank--Nicolson\\ \hline
-Χρονική ακρίβεια & $O(k)$ & $O(k)$ & $O(k^2)$\\
-Χωρική ακρίβεια (εσωτερικό) & $O(h^2)$ & $O(h^2)$ & $O(h^2)$\\
-Ευστάθεια 1D & $r\le1/2$ & Άνευ όρων & Άνευ όρων\\
-Επίλυση συστήματος & Όχι & Ναι & Ναι
-\end{tabular}
-\end{center}
 \end{document}
