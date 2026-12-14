@@ -625,4 +625,257 @@ A\mathbf{u}_{\mathrm{int}}^{j+1}
 N=N_x-2.
 \]
 
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+40x+30\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=20,\qquad u(1,t)=60.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος BTCS γράφεται:
+
+\[
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+=u_i^j,
+\qquad
+r=\frac{k}{h^2}=0.1.
+\]
+
+\vspace{1em}
+\noindent
+Σε μορφή πινάκων:
+
+\[
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\mathbf{u}_{\mathrm{int}}^j
++
+\mathbf{b}^{j+1}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1+2r & -r & 0 & \cdots & 0\\
+-r & 1+2r & -r & \ddots & \vdots\\
+0 & -r & 1+2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -r\\
+0 & \cdots & 0 & -r & 1+2r
+\end{pmatrix}
+\qquad
+\mathbf{b}
+=r
+\begin{pmatrix}
+20\\
+0\\
+\vdots\\
+0\\
+60
+\end{pmatrix}
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Ο αριθμός των εσωτερικών χωρικών σημείων είναι:
+
+\[
+N=N_x-2=9.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{9\times9},
+\qquad
+\mathbf{b}\in\mathbb{R}^{9\times1},
+\qquad
+\mathbf{u}_{\mathrm{int}}^{j}
+\in\mathbb{R}^{9\times1}.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες είναι σταθερές
+στον χρόνο, το διάνυσμα $\mathbf{b}$
+υπολογίζεται μία φορά, πριν από
+τη χρονική επανάληψη. Σε κάθε χρονικό βήμα
+επιλύουμε το σύστημα $A\mathbf{u}_{\mathrm{int}}^{j+1}
+=\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}$.
+
+\medskip
+\noindent
+Η μέθοδος BTCS είναι άνευ όρων ευσταθής
+για την εξίσωση διάχυσης, επομένως δεν
+απαιτείται ο περιορισμός $r\leq 1/2$ της FTCS.
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = (20+40*x+}
+\codeline[1]{30*np.sin(np.pi*x))}
+\codeline{}
+\codeline{u[0,:] = 20}
+\codeline{u[-1,:] = 60}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{}
+\codeline{b = np.zeros(N)}
+\codeline{b[0] = r*20}
+\codeline{b[-1] = r*60}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(}
+\codeline[2]{A,u[i,j]+b)}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20+40*x+ ...}
+\codeline[1]{30*sin(pi*x);}
+\codeline{}
+\codeline{u(1,:) = 20;}
+\codeline{u(end,:) = 60;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{}
+\codeline{b = zeros(N,1);}
+\codeline{b(1) = r*20;}
+\codeline{b(end) = r*60;}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\(u(i,j)+b);}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Παρατήρηση:}
+Στην Python, το slicing είναι συνήθως
+αποδοτικότερο από το vectorized indexing,
+καθώς επιστρέφει views αντί για copies
+κατά την ανάγνωση των δεδομένων.
+Στη MATLAB, οι δύο προσεγγίσεις μπορούν
+να παρουσιάζουν συγκρίσιμη απόδοση
+για συνεχόμενους δείκτες.
+Εναλλακτικά, μπορούμε να γράψουμε:
+
+\vspace{1em}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[1:Nx-1,j+1] = spsolve(}
+\codeline[2]{A,u[1:Nx-1,j]+b)}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(2:Nx-1,j+1) = ...}
+\codeline[2]{A\(u(2:Nx-1,j)+b);}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
 \end{document}
