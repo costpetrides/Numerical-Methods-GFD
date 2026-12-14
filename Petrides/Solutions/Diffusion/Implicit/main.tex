@@ -1864,9 +1864,1765 @@ $u(0.5,0.1)$.
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
-\end{document}
+\newpage
+
+\section{Εξίσωση Διάχυσης Crank--Nicolson}
+
+\noindent
+Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης:
+
+\[
+\frac{\partial u}{\partial t}
+=D\frac{\partial^2u}{\partial x^2},
+\qquad a\leq x\leq b,\quad 0\leq t\leq T.
+\]
+
+\noindent
+Όπως στη μέθοδο BTCS, διακριτοποιούμε τον
+χώρο και τον χρόνο:
+
+\[
+h=\frac{b-a}{N_x-1},
+\qquad k=\frac{T}{N_t-1},
+\]
+
+\[
+x_i=a+ih,\qquad i=0,\ldots,N_x-1,
+\]
+
+\[
+t_j=jk,\qquad j=0,\ldots,N_t-1.
+\]
+
+\subsection{Μέθοδος Crank--Nicolson 1D σε Μορφή Πινάκων}
+
+\noindent
+Στη μέθοδο Crank--Nicolson προσεγγίζουμε
+τη χρονική παράγωγο στο μέσο των δύο χρονικών
+σταθμών, $t_{j+1/2}=t_j+k/2$:
+
+\[
+\left.\frac{\partial u}{\partial t}\right|_i^{j+1/2}
+\approx\frac{u_i^{j+1}-u_i^j}{k}.
+\]
+
+\noindent
+Η δεύτερη χωρική παράγωγος προσεγγίζεται
+με τον μέσο όρο των κεντρικών διαφορών
+στις χρονικές στάθμες $j$ και $j+1$:
+
+\[
+\left.\frac{\partial^2u}{\partial x^2}\right|_i^{j+1/2}
+\approx\frac{1}{2}
+\left[
+\frac{u_{i-1}^j-2u_i^j+u_{i+1}^j}{h^2}
++
+\frac{u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}}{h^2}
+\right].
+\]
+
+\noindent
+Αντικαθιστώντας στην εξίσωση διάχυσης:
+
+\[
+\frac{u_i^{j+1}-u_i^j}{k}
+=\frac{D}{2h^2}
+\left[
+u_{i-1}^j-2u_i^j+u_{i+1}^j
++u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}
+\right].
+\]
+
+\newpage
+
+\noindent
+Πολλαπλασιάζοντας με $k$ και θέτοντας,
+όπως στη FTCS και στη BTCS,
+
+\[
+r=\frac{Dk}{h^2},
+\]
+
+\noindent
+έχουμε:
+
+\[
+u_i^{j+1}-u_i^j
+=\frac{r}{2}
+\left[
+u_{i-1}^j-2u_i^j+u_{i+1}^j
++u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}
+\right].
+\]
+
+\noindent
+Μεταφέροντας τους όρους της νέας χρονικής
+στάθμης στο αριστερό μέλος, προκύπτει:
+
+\begin{equation}
+\boxed{
+-\frac{r}{2}u_{i-1}^{j+1}
++(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}
+=
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j
+}
+\label{eq:cn}
+\end{equation}
+
+\[
+i=1,\ldots,N_x-2,\qquad j=0,\ldots,N_t-2.
+\]
+
+\[
+\underbrace{\color{green!50!black}
+-\frac{r}{2}u_{i-1}^{j+1}+(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}}_{\text{Νέα χρονική στάθμη}}
+=
+\underbrace{\color{blue}
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j}_{\text{Γνωστές τιμές}}.
+\]
+
+\noindent
+Όπως στη BTCS, οι άγνωστες τιμές της νέας
+χρονικής στάθμης είναι συζευγμένες. Στη
+Crank--Nicolson όμως οι γνωστές τιμές της
+προηγούμενης στάθμης σχηματίζουν επίσης
+έναν τριδιαγώνιο πίνακα. Επομένως,
+χρειαζόμαστε δύο πίνακες, $A$ και $B$.
+
+\noindent
+Η μέθοδος είναι δεύτερης τάξης ακρίβειας
+στον χρόνο και στον χώρο στο εσωτερικό
+του πεδίου, δηλαδή $O(k^2+h^2)$.
+Για την εξίσωση διάχυσης με ομογενείς
+Dirichlet ή Neumann είναι άνευ όρων
+ευσταθής, αν και μεγάλο χρονικό βήμα
+μπορεί να προκαλέσει αριθμητικές ταλαντώσεις.
+
+\newpage
+
+\subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
+
+\noindent
+Για τη διερεύνηση της μεθόδου θεωρούμε τις
+ίδιες οριακές συνθήκες με το Παράδειγμα 1
+της Crank--Nicolson:
+
+\[
+u(0,t)=20,\qquad u(L,t)=60.
+\]
+
+\noindent
+Συνεπώς, οι τιμές στα άκρα είναι γνωστές
+και στις δύο χρονικές στάθμες:
+
+\[
+u_0^j=u_0^{j+1}=20,\qquad
+u_{N_x-1}^j=u_{N_x-1}^{j+1}=60.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{1. Κατασκευή του συστήματος εξισώσεων}
+
+\medskip
+\noindent
+Όπως στη διερεύνηση BTCS, θεωρούμε για
+απλότητα $N_x=5$ και $N_t=6$:
+
+\[
+i=0,1,2,3,4,\qquad j=0,1,2,3,4,5.
+\]
+
+\begin{center}
+\begin{tikzpicture}
+\foreach \y/\q/\c in {0/j/blue,1.3/j+1/green!50!black}{
+    \draw[gray] (0,\y)--(8,\y);
+    \foreach \i in {1,2,3}{
+        \fill[\c] (2*\i,\y) circle (3pt);
+        \node[above,\c] at (2*\i,\y+0.12) {$u_{\i}^{\q}$};
+    }
+    \fill[red] (0,\y) circle (3pt);
+    \fill[red] (8,\y) circle (3pt);
+    \node[above,red] at (0,\y+0.12) {$u_0^{\q}=20$};
+    \node[above,red] at (8,\y+0.12) {$u_4^{\q}=60$};
+}
+\foreach \i in {0,...,4}{
+    \node[below] at (2*\i,-0.15) {$i=\i$};
+}
+\end{tikzpicture}
+\end{center}
+
+\noindent
+Εφαρμόζουμε την εξίσωση \eqref{eq:cn}
+στα τρία εσωτερικά σημεία:
+
+\[
+\begin{aligned}
+i=1:\quad&
+\textcolor{red}{-10r}+(1+r)u_1^{j+1}-\frac r2u_2^{j+1}\\
+&=\textcolor{red}{10r}+(1-r)u_1^j+\frac r2u_2^j,\\[6pt]
+i=2:\quad&
+-\frac r2u_1^{j+1}+(1+r)u_2^{j+1}-\frac r2u_3^{j+1}\\
+&=\frac r2u_1^j+(1-r)u_2^j+\frac r2u_3^j,\\[6pt]
+i=3:\quad&
+-\frac r2u_2^{j+1}+(1+r)u_3^{j+1}-\textcolor{red}{30r}\\
+&=\frac r2u_2^j+(1-r)u_3^j+\textcolor{red}{30r}.
+\end{aligned}
+\]
+
+\newpage
+
+\noindent
+\textbf{2. Κατασκευή των αρχικών πινάκων}
+
+\medskip
+\noindent
+Οι συντελεστές της νέας χρονικής στάθμης
+σχηματίζουν τον πίνακα $\widetilde A$,
+ενώ οι συντελεστές της γνωστής στάθμης
+σχηματίζουν τον πίνακα $\widetilde B$:
+
+\[
+\widetilde A=
+\left(
+\begin{array}{c|ccc|c}
+\textcolor{red}{-r/2}&1+r&-r/2&0&0\\
+0&-r/2&1+r&-r/2&0\\
+0&0&-r/2&1+r&\textcolor{red}{-r/2}
+\end{array}
+\right)
+\]
+
+\[
+\widetilde B=
+\left(
+\begin{array}{c|ccc|c}
+\textcolor{red}{r/2}&1-r&r/2&0&0\\
+0&r/2&1-r&r/2&0\\
+0&0&r/2&1-r&\textcolor{red}{r/2}
+\end{array}
+\right).
+\]
+
+\[
+\boxed{
+\widetilde A\mathbf{u}_{\mathrm{full}}^{j+1}
+=\widetilde B\mathbf{u}_{\mathrm{full}}^j
+}
+\]
+
+\[
+\widetilde A,\widetilde B\in\mathbb R^{3\times5}.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{3. Διαχωρισμός των οριακών συνθηκών}
+
+\medskip
+\noindent
+Οι τρεις εσωτερικές στήλες των δύο πινάκων
+σχηματίζουν τους τετραγωνικούς πίνακες
+$A$ και $B$. Μεταφέρουμε τους γνωστούς
+οριακούς όρους του αριστερού μέλους
+στο δεξί μέλος:
+
+\[
+A=
+\begin{pmatrix}
+1+r&-r/2&0\\
+-r/2&1+r&-r/2\\
+0&-r/2&1+r
+\end{pmatrix},
+\qquad
+B=
+\begin{pmatrix}
+1-r&r/2&0\\
+r/2&1-r&r/2\\
+0&r/2&1-r
+\end{pmatrix}.
+\]
+
+\[
+\mathbf b=
+\begin{pmatrix}
+\textcolor{red}{10r+10r}\\
+0\\
+\textcolor{red}{30r+30r}
+\end{pmatrix}
+=r
+\begin{pmatrix}
+\textcolor{red}{20}\\
+0\\
+\textcolor{red}{60}
+\end{pmatrix}.
+\]
+
+\newpage
+
+\noindent
+\textbf{4. Τελική μορφή του συστήματος Crank--Nicolson}
+
+\medskip
+\[
+\boxed{
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=B\mathbf{u}_{\mathrm{int}}^j+\mathbf b
+}
+\label{eq:cn_matrix}
+\]
+
+\[
+\begin{pmatrix}
+1+r&-r/2&0\\
+-r/2&1+r&-r/2\\
+0&-r/2&1+r
+\end{pmatrix}
+\begin{pmatrix}
+\color{green!50!black}u_1^{j+1}\\
+\color{green!50!black}u_2^{j+1}\\
+\color{green!50!black}u_3^{j+1}
+\end{pmatrix}
+=
+\begin{pmatrix}
+1-r&r/2&0\\
+r/2&1-r&r/2\\
+0&r/2&1-r
+\end{pmatrix}
+\begin{pmatrix}
+\color{blue}u_1^j\\
+\color{blue}u_2^j\\
+\color{blue}u_3^j
+\end{pmatrix}
++
+r\begin{pmatrix}
+\textcolor{red}{20}\\0\\\textcolor{red}{60}
+\end{pmatrix}.
+\]
+
+\noindent
+Στη γενική περίπτωση $N=N_x-2$, οπότε:
+
+\[
+A,B\in\mathbb R^{N\times N},
+\qquad
+\mathbf{u}_{\mathrm{int}}^j,\mathbf b
+\in\mathbb R^{N\times1}.
+\]
+
+\noindent
+Για τις συγκεκριμένες σταθερές οριακές
+συνθήκες, οι πίνακες $A$, $B$ και το διάνυσμα
+$\mathbf b$ κατασκευάζονται μία φορά πριν
+από τη χρονική επανάληψη.
+
+\vspace{1em}
+\noindent
+Αν οι οριακές τιμές μεταβάλλονται στον χρόνο,
+στο διάνυσμα $\mathbf b^{j+1}$ συνεισφέρουν
+και οι δύο χρονικές στάθμες:
+
+\[
+\mathbf b^{j+1}=\frac r2
+\begin{pmatrix}
+\textcolor{red}{u_0^j+u_0^{j+1}}\\
+0\\
+\vdots\\
+0\\
+\textcolor{red}{u_{N_x-1}^j+u_{N_x-1}^{j+1}}
+\end{pmatrix}.
+\]
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+40x+30\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=20,\qquad u(1,t)=60.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος Crank--Nicolson στα εσωτερικά
+σημεία γράφεται:
+
+\[
+-\frac{r}{2}u_{i-1}^{j+1}
++(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}
+=
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j,
+\]
+
+\[
+r=\frac{k}{h^2}=0.1.
+\]
+
+\noindent
+Οι οριακές τιμές είναι σταθερές, επομένως
+σε μορφή πινάκων:
+
+\[
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=B\mathbf{u}_{\mathrm{int}}^j+\mathbf b
+\]
+
+\[
+\mathbf b=r
+\begin{pmatrix}20\\0\\\vdots\\0\\60\end{pmatrix}.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1+r & -\frac{r}{2} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & -\frac{r}{2} & 1+r
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+1-r & \frac{r}{2} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \frac{r}{2} & 1-r
+\end{pmatrix}
+\]
+
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\noindent
+Ο αριθμός των εσωτερικών σημείων είναι
+$N=N_x-2=9$. Επομένως:
+
+\[
+A,B\in\mathbb R^{9\times9},
+\qquad
+\mathbf{u}_{\mathrm{int}}^j,\mathbf b\in\mathbb R^{9\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = (20+40*x+}
+\codeline[1]{30*np.sin(np.pi*x))}
+\codeline{}
+\codeline{u[0,:] = 20}
+\codeline{u[-1,:] = 60}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{B = diags(}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{}
+\codeline{b = np.zeros(N)}
+\codeline{b[0] = r*20}
+\codeline{b[-1] = r*60}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(}
+\codeline[2]{A,B@u[i,j]+b)}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20+40*x+ ...}
+\codeline[1]{30*sin(pi*x);}
+\codeline{}
+\codeline{u(1,:) = 20;}
+\codeline{u(end,:) = 60;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{B = spdiags( ...}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{}
+\codeline{b = zeros(N,1);}
+\codeline{b(1) = r*20;}
+\codeline{b(end) = r*60;}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\(B*u(i,j)+b);}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[1:Nx-1,j+1] = spsolve(}
+\codeline[2]{A,B@u[1:Nx-1,j]+b)}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(2:Nx-1,j+1) = ...}
+\codeline[2]{A\(B*u(2:Nx-1,j)+b);}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=
+\begin{cases}
+2x, & 0\leq x\leq0.5,\\
+2(1-x), & 0.5<x\leq1.
+\end{cases}
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=u(1,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος Crank--Nicolson στα εσωτερικά
+σημεία γράφεται:
+
+\[
+-\frac{r}{2}u_{i-1}^{j+1}
++(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}
+=
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j,
+\]
+
+\[
+r=\frac{k}{h^2}=0.1.
+\]
+
+\noindent
+Επειδή οι οριακές συνθήκες είναι μηδενικές,
+$\mathbf b=\mathbf 0$:
+
+\[
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=B\mathbf{u}_{\mathrm{int}}^j.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1+r & -\frac{r}{2} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & -\frac{r}{2} & 1+r
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+1-r & \frac{r}{2} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \frac{r}{2} & 1-r
+\end{pmatrix}
+\]
+
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\noindent
+Ο αριθμός των εσωτερικών σημείων είναι
+$N=N_x-2=9$. Επομένως:
+
+\[
+A,B\in\mathbb R^{9\times9},
+\qquad
+\mathbf{u}_{\mathrm{int}}^j\in\mathbb R^{9\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[x <= 0.5,0] = 2*x[x <= 0.5]}
+\codeline{u[x > 0.5,0] = 2*(1-x[x > 0.5])}
+\codeline{}
+\codeline{u[0,:] = 0}
+\codeline{u[-1,:] = 0}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{B = diags(}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(}
+\codeline[2]{A,B@u[i,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(x <= 0.5,1) = 2*x(x <= 0.5);}
+\codeline{u(x > 0.5,1) = 2*(1-x(x > 0.5));}
+\codeline{}
+\codeline{u(1,:) = 0;}
+\codeline{u(end,:) = 0;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{B = spdiags( ...}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\(B*u(i,j));}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[1:Nx-1,j+1] = spsolve(}
+\codeline[2]{A,B@u[1:Nx-1,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(2:Nx-1,j+1) = ...}
+\codeline[2]{A\(B*u(2:Nx-1,j));}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
+\newpage
+
+\subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
+
+\noindent
+Όπως στη BTCS, οι τιμές της λύσης στα άκρα
+δεν είναι γνωστές και υπολογίζονται μαζί
+με τις εσωτερικές τιμές.
+
+\noindent
+Για τη διερεύνηση θεωρούμε τις συνθήκες
+του Παραδείγματος 3:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\noindent
+Οι συγκεκριμένες συνθήκες είναι Robin.
+
+\vspace{1em}
+\noindent
+\textbf{Centered Difference}
+
+\medskip
+\noindent
+Εφαρμόζουμε κεντρικές διαφορές και στις δύο
+χρονικές στάθμες, $q=j,j+1$:
+
+\[
+\begin{aligned}
+\frac{u_1^q-\textcolor{red}{u_{-1}^q}}{2h}=u_0^q
+&\quad\Longrightarrow\quad
+\textcolor{red}{u_{-1}^q}=u_1^q-2hu_0^q,\\[6pt]
+\frac{\textcolor{red}{u_{N_x}^q}-u_{N_x-2}^q}{2h}
+=u_{N_x-1}^q
+&\quad\Longrightarrow\quad
+\textcolor{red}{u_{N_x}^q}=u_{N_x-2}^q+2hu_{N_x-1}^q.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{\small 1. Αριστερό άκρο ($i=0$)}
+
+\medskip
+\noindent
+Αντικαθιστούμε τα εικονικά σημεία
+στην εξίσωση Crank--Nicolson:
+
+\[
+\begin{aligned}
+-\frac r2(u_1^{j+1}-2hu_0^{j+1})
++(1+r)u_0^{j+1}-\frac r2u_1^{j+1}
+={}&\\
+\frac r2(u_1^j-2hu_0^j)
++(1-r)u_0^j+\frac r2u_1^j.&
+\end{aligned}
+\]
+
+\[
+\boxed{
+(1+r+rh)u_0^{j+1}-ru_1^{j+1}
+=(1-r-rh)u_0^j+ru_1^j
+}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{\small 2. Δεξί άκρο ($i=N_x-1$)}
+
+\medskip
+\[
+\begin{aligned}
+-\frac r2u_{N_x-2}^{j+1}+(1+r)u_{N_x-1}^{j+1}
+-\frac r2(u_{N_x-2}^{j+1}+2hu_{N_x-1}^{j+1})
+={}&\\
+\frac r2u_{N_x-2}^j+(1-r)u_{N_x-1}^j
++\frac r2(u_{N_x-2}^j+2hu_{N_x-1}^j).&
+\end{aligned}
+\]
+
+\[
+\boxed{
+-ru_{N_x-2}^{j+1}+(1+r-rh)u_{N_x-1}^{j+1}
+=ru_{N_x-2}^j+(1-r+rh)u_{N_x-1}^j
+}
+\]
+
+\newpage
+
+\noindent
+\textbf{\small 3. Κατασκευή του συστήματος Crank--Nicolson}
+
+\medskip
+\noindent
+Στα εσωτερικά σημεία εφαρμόζουμε την
+εξίσωση \eqref{eq:cn}. Οι πρόσθετοι όροι
+στα άκρα περιέχουν τιμές της λύσης
+και ενσωματώνονται στους πίνακες $A$ και $B$.
+
+\[
+\boxed{A\mathbf u^{j+1}=B\mathbf u^j}
+\]
+
+\[
+A=
+\begin{pmatrix}
+\textcolor{blue}{1+r+rh} & \textcolor{blue}{-r} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{-r} & \textcolor{blue}{1+r-rh}
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+\textcolor{blue}{1-r-rh} & \textcolor{blue}{r} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{r} & \textcolor{blue}{1-r+rh}
+\end{pmatrix}
+\]
+
+\[
+A,B\in\mathbb R^{N_x\times N_x},
+\qquad
+\mathbf u^j,\mathbf u^{j+1}\in\mathbb R^{N_x\times1}.
+\]
+
+\noindent
+Σε αντίθεση με τις Dirichlet, το διάνυσμα
+της λύσης περιλαμβάνει όλα τα χωρικά σημεία.
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 3.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20e^x
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος Crank--Nicolson στα εσωτερικά
+σημεία γράφεται:
+
+\[
+-\frac{r}{2}u_{i-1}^{j+1}
++(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}
+=
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j,
+\]
+
+\[
+r=\frac{k}{h^2}=0.1.
+\]
+
+\noindent
+Εφαρμόζοντας Centered Difference στις
+οριακές συνθήκες:
+
+\[
+\begin{aligned}
+u_{-1}^{q}&=u_1^q-2hu_0^q,\\
+u_{N_x}^{q}&=u_{N_x-2}^q+2hu_{N_x-1}^q,
+\end{aligned}
+\qquad q=j,j+1.
+\]
+
+\noindent
+Επομένως, στα δύο άκρα έχουμε:
+
+\[
+\underbrace{\textcolor{blue}{(1+r+rh)}}_{A_{0,0}}u_0^{j+1}
+-\underbrace{\textcolor{blue}{r}}_{-A_{0,1}}u_1^{j+1}
+=(1-r-rh)u_0^j+ru_1^j
+\]
+
+\[
+-ru_{N_x-2}^{j+1}+(1+r-rh)u_{N_x-1}^{j+1}
+=ru_{N_x-2}^j+(1-r+rh)u_{N_x-1}^j.
+\]
+
+\[
+A\mathbf u^{j+1}=B\mathbf u^j.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+\textcolor{blue}{1+r+rh} & \textcolor{blue}{-r} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{-r} & \textcolor{blue}{1+r-rh}
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+\textcolor{blue}{1-r-rh} & \textcolor{blue}{r} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{r} & \textcolor{blue}{1-r+rh}
+\end{pmatrix}
+\]
+
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\[
+A,B\in\mathbb R^{11\times11},
+\qquad
+\mathbf u^j\in\mathbb R^{11\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = 20*np.exp(x)}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
+\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
+\codeline[1]{format='lil')}
+\codeline{B = diags(}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
+\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
+\codeline[1]{format='lil')}
+\codeline{}
+\codeline{A[0,0] = 1+r+r*h}
+\codeline{B[0,0] = 1-r-r*h}
+\codeline{A[0,1] = -r}
+\codeline{B[0,1] = r}
+\codeline{}
+\codeline{A[-1,-2] = -r}
+\codeline{B[-1,-2] = r}
+\codeline{A[-1,-1] = 1+r-r*h}
+\codeline{B[-1,-1] = 1-r+r*h}
+\codeline{A = A.tocsr()}
+\codeline{B = B.tocsr()}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(A,B@u[i,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20*exp(x);}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
+\codeline[1]{[-1,0,1],Nx,Nx);}
+\codeline{B = spdiags( ...}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
+\codeline[1]{[-1,0,1],Nx,Nx);}
+\codeline{}
+\codeline{}
+\codeline{A(1,1) = 1+r+r*h;}
+\codeline{B(1,1) = 1-r-r*h;}
+\codeline{A(1,2) = -r;}
+\codeline{B(1,2) = r;}
+\codeline{}
+\codeline{A(end,end-1) = -r;}
+\codeline{B(end,end-1) = r;}
+\codeline{A(end,end) = 1+r-r*h;}
+\codeline{B(end,end) = 1-r+r*h;}
+\codeline{}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\(B*u(i,j));}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[:,j+1] = spsolve(A,B@u[:,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(:,j+1) = A\(B*u(:,j));}
+\codeline{end}
+\end{minipage}
+
+
+\end{examplebox}
+
+\newpage
+
+\noindent
+\textbf{Ομογενείς οριακές συνθήκες Neumann}
+
+\medskip
+\[
+\frac{\partial u}{\partial x}(0,t)=0,\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Από την κεντρική διαφορά προκύπτουν:
+
+\[
+u_{-1}^{q}=u_1^q,\qquad
+u_{N_x}^{q}=u_{N_x-2}^q,
+\qquad q=j,j+1.
+\]
+
+\noindent
+Εφαρμόζοντας την ίδια διαδικασία:
+
+\[
+(1+r)u_0^{j+1}-ru_1^{j+1}
+=(1-r)u_0^j+ru_1^j,
+\]
+
+\[
+-ru_{N_x-2}^{j+1}+(1+r)u_{N_x-1}^{j+1}
+=ru_{N_x-2}^j+(1-r)u_{N_x-1}^j.
+\]
+
+\[
+\boxed{A\mathbf u^{j+1}=B\mathbf u^j}
+\]
+
+\[
+A=
+\begin{pmatrix}
+1+r & \textcolor{blue}{-r} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{-r} & 1+r
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+1-r & \textcolor{blue}{r} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{r} & 1-r
+\end{pmatrix}
+\]
+
+\noindent
+Αν οι χωρικές παράγωγοι στα άκρα έχουν
+γνωστές μη μηδενικές τιμές, το διάνυσμα
+$\mathbf b^{j+1}$ περιέχει τις συνεισφορές
+και από τις δύο χρονικές στάθμες.
+Για παράδειγμα, αν οι παράγωγοι είναι $5$
+και $-3$ αντίστοιχα, τότε
+
+\[
+\mathbf b=rh
+\begin{pmatrix}-10\\0\\\vdots\\0\\-6\end{pmatrix}.
+\]
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 4.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+40\cos\left(\frac{\pi x}{L}\right)
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος Crank--Nicolson στα εσωτερικά
+σημεία γράφεται:
+
+\[
+-\frac{r}{2}u_{i-1}^{j+1}
++(1+r)u_i^{j+1}
+-\frac{r}{2}u_{i+1}^{j+1}
+=
+\frac{r}{2}u_{i-1}^j+(1-r)u_i^j+\frac{r}{2}u_{i+1}^j,
+\]
+
+\[
+r=\frac{k}{h^2}=0.1.
+\]
+
+\noindent
+Εφαρμόζοντας Centered Difference στις
+οριακές συνθήκες:
+
+\[
+u_{-1}^{q}=u_1^q,\qquad
+u_{N_x}^{q}=u_{N_x-2}^q,
+\qquad q=j,j+1.
+\]
+
+\noindent
+Επομένως, στα δύο άκρα έχουμε:
+
+\[
+\underbrace{\textcolor{blue}{(1+r)}}_{A_{0,0}}u_0^{j+1}
+-\underbrace{\textcolor{blue}{r}}_{-A_{0,1}}u_1^{j+1}
+=(1-r)u_0^j+ru_1^j
+\]
+
+\[
+-ru_{N_x-2}^{j+1}+(1+r)u_{N_x-1}^{j+1}
+=ru_{N_x-2}^j+(1-r)u_{N_x-1}^j.
+\]
+
+\[
+A\mathbf u^{j+1}=B\mathbf u^j.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=
+\begin{pmatrix}
+1+r & \textcolor{blue}{-r} & 0 & \cdots & 0\\
+-\frac{r}{2} & 1+r & -\frac{r}{2} & \ddots & \vdots\\
+0 & -\frac{r}{2} & 1+r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -\frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{-r} & 1+r
+\end{pmatrix}
+\]
+
+\[
+B=
+\begin{pmatrix}
+1-r & \textcolor{blue}{r} & 0 & \cdots & 0\\
+\frac{r}{2} & 1-r & \frac{r}{2} & \ddots & \vdots\\
+0 & \frac{r}{2} & 1-r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & \frac{r}{2}\\
+0 & \cdots & 0 & \textcolor{blue}{r} & 1-r
+\end{pmatrix}
+\]
+
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\[
+A,B\in\mathbb R^{11\times11},
+\qquad
+\mathbf u^j\in\mathbb R^{11\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = 20+40*np.cos(np.pi*x/L)}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e],}
+\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
+\codeline[1]{format='lil')}
+\codeline{B = diags(}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e],}
+\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
+\codeline[1]{format='lil')}
+\codeline{}
+\codeline{A[0,1] = -r}
+\codeline{B[0,1] = r}
+\codeline{A[-1,-2] = -r}
+\codeline{B[-1,-2] = r}
+\codeline{A = A.tocsr()}
+\codeline{B = B.tocsr()}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(A,B@u[i,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20+40*cos(pi*x/L);}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r/2*e,(1+r)*e,-r/2*e], ...}
+\codeline[1]{[-1,0,1],Nx,Nx);}
+\codeline{B = spdiags( ...}
+\codeline[1]{[r/2*e,(1-r)*e,r/2*e], ...}
+\codeline[1]{[-1,0,1],Nx,Nx);}
+\codeline{}
+\codeline{}
+\codeline{A(1,2) = -r;}
+\codeline{B(1,2) = r;}
+\codeline{A(end,end-1) = -r;}
+\codeline{B(end,end-1) = r;}
+\codeline{}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\(B*u(i,j));}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[:,j+1] = spsolve(A,B@u[:,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(:,j+1) = A\(B*u(:,j));}
+\codeline{end}
+\end{minipage}
+
+
+\end{examplebox}
+
+\newpage
+
+\subsubsection{Ασκήσεις}
+
+\noindent
+\textbf{1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+30x+20\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=10,\qquad u(L,t)=40.
+\]
+
+\noindent
+Να υπολογιστεί το διάνυσμα της λύσης
+στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
+
+\vspace{2em}
+\noindent
+\textbf{2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+30x+15\sin(2\pi x)
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Dirichlet:
+
+\[
+u(0,t)=20+5\sin(10\pi t),
+\qquad
+u(L,t)=50+40t.
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.35,0.1)$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
 
 
+\vspace{2em}
+\noindent
+\textbf{3.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=30+20\cos(\pi x)
+\]
+
+\noindent
+και ομογενείς οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Να υπολογιστεί η κατανομή της θερμοκρασίας
+στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+\noindent
+\textbf{4.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+4x-\frac{3}{2}x^2
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)
+=4+2\sin(5\pi t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=1-3t.
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
+
+
+\vspace{2em}
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson.
+Στο δεξί άκρο να χρησιμοποιηθεί
+Centered Difference.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+5x+10\sin\left(\frac{\pi x}{2}\right)
+\]
+
+\noindent
+και μεικτές οριακές συνθήκες
+Dirichlet και Neumann:
+
+\[
+u(0,t)=10+20t,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=5+2t.
+\]
+
+\noindent
+Να προσδιοριστεί η θερμοκρασία στο δεξί
+άκρο στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
+
+\vspace{2em}
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix Crank--Nicolson,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+20x-20x^2
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-u(L,t).
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/CN_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
 \end{document}
