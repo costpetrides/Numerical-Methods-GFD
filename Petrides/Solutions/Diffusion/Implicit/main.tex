@@ -1069,213 +1069,16 @@ A\in\mathbb{R}^{9\times9},
 
 \noindent
 Οι οριακές συνθήκες Neumann καθορίζουν
-τη χωρική παράγωγο στα δύο άκρα.
-Για τη διερεύνηση της μεθόδου, θεωρούμε
-τις ακόλουθες σταθερές οριακές συνθήκες:
-
-\[
-\frac{\partial u}{\partial x}(0,t)=5,
-\qquad
-\frac{\partial u}{\partial x}(L,t)=-3.
-\]
-
-\noindent
+τη χωρική παράγωγο της λύσης στα άκρα.
 Σε αντίθεση με τις συνθήκες Dirichlet,
-οι τιμές της λύσης στα άκρα δεν είναι
-γνωστές και υπολογίζονται μαζί με τις
-εσωτερικές τιμές στη νέα χρονική στάθμη $j+1$.
+οι τιμές της λύσης στα άκρα δεν είναι γνωστές
+και υπολογίζονται μαζί με τις εσωτερικές τιμές.
 
 \vspace{1em}
 \noindent
-\textbf{Centered Difference}
-
-\medskip
-\noindent
-Χρησιμοποιώντας εικονικά σημεία
-(ghost points) στη χρονική στάθμη $j+1$,
-προκύπτουν:
-
-\[
-\begin{aligned}
-\frac{u_1^{j+1}-\textcolor{red}{u_{-1}^{j+1}}}{2h}
-=5
-&\quad\Longrightarrow\quad
-\textcolor{red}{u_{-1}^{j+1}}
-=u_1^{j+1}-10h,\\[6pt]
-\frac{\textcolor{red}{u_{N_x}^{j+1}}-u_{N_x-2}^{j+1}}{2h}
-=-3
-&\quad\Longrightarrow\quad
-\textcolor{red}{u_{N_x}^{j+1}}
-=u_{N_x-2}^{j+1}-6h.
-\end{aligned}
-\]
-
-\vspace{1em}
-\noindent
-\textbf{\small 1. Αριστερό άκρο ($i=0$)}
-
-\medskip
-\noindent
-Εφαρμόζουμε την εξίσωση BTCS στο αριστερό άκρο:
-
-\[
--r\textcolor{red}{u_{-1}^{j+1}}
-+(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
-\]
-
-\noindent
-Αντικαθιστώντας το εικονικό σημείο, έχουμε:
-
-\[
--r\left(u_1^{j+1}-10h\right)
-+(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
-\]
-
-\[
-\boxed{
-(1+2r)u_0^{j+1}-2ru_1^{j+1}
-=u_0^j-10rh
-}
-\]
-
-\vspace{1em}
-\noindent
-\textbf{\small 2. Δεξί άκρο ($i=N_x-1$)}
-
-\medskip
-\noindent
-Εφαρμόζουμε την εξίσωση BTCS στο δεξί άκρο:
-
-\[
--ru_{N_x-2}^{j+1}
-+(1+2r)u_{N_x-1}^{j+1}
--r\textcolor{red}{u_{N_x}^{j+1}}=u_{N_x-1}^j.
-\]
-
-\noindent
-Αντικαθιστώντας το εικονικό σημείο, έχουμε:
-
-\[
--ru_{N_x-2}^{j+1}
-+(1+2r)u_{N_x-1}^{j+1}
--r\left(u_{N_x-2}^{j+1}-6h\right)
-=u_{N_x-1}^j.
-\]
-
-\[
-\boxed{
--2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
-=u_{N_x-1}^j-6rh
-}
-\]
-
-\newpage
-
-\noindent
-\textbf{\small 3. Κατασκευή του συστήματος BTCS}
-
-\medskip
-\noindent
-Στα εσωτερικά σημεία εφαρμόζουμε
-τον γνωστό τύπο BTCS:
-
-\[
--ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}
--ru_{i+1}^{j+1}=u_i^j,
-\qquad i=1,\ldots,N_x-2.
-\]
-
-\noindent
-Συγκεντρώνοντας τις εξισώσεις για όλα
-τα χωρικά σημεία, προκύπτει:
-
-\[
-\boxed{
-A\mathbf{u}^{j+1}=\mathbf{u}^j+\mathbf{b}
-}
-\]
-
-\[
-\mathbf{u}^j=
-\begin{pmatrix}
-u_0^j\\
-u_1^j\\
-\vdots\\
-u_{N_x-1}^j
-\end{pmatrix},
-\qquad
-A=
-\begin{pmatrix}
-1+2r & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
--r & 1+2r & -r & \ddots & \vdots\\
-0 & -r & 1+2r & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & -r\\
-0 & \cdots & 0 & \textcolor{blue}{-2r} & 1+2r
-\end{pmatrix},
-\]
-
-\[
-\mathbf{b}=2rh
-\begin{pmatrix}
-\textcolor{red}{-5}\\
-0\\
-\vdots\\
-0\\
-\textcolor{red}{-3}
-\end{pmatrix}.
-\]
-
-\noindent
-Οι διαστάσεις των πινάκων είναι:
-
-\[
-A\in\mathbb{R}^{N_x\times N_x},
-\qquad
-\mathbf{u}^j,\mathbf{b}\in\mathbb{R}^{N_x\times1}.
-\]
-
-\noindent
-Παρατηρούμε ότι ο πίνακας $A$ περιλαμβάνει
-και τα δύο ακραία σημεία. Οι συντελεστές
-$-2r$ προκύπτουν από την αντικατάσταση
-των εικονικών σημείων.
-
-\vspace{1em}
-\noindent
-Στην περίπτωση των ομογενών συνθηκών
-Neumann (μηδενικές παράγωγοι και στα δύο άκρα),
-$\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
-
-\[
-\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j}
-\]
-
-\noindent
-Ο πίνακας $A$ και το διάνυσμα $\mathbf{b}$
-κατασκευάζονται μία φορά, πριν από τη χρονική
-επανάληψη, καθώς οι συγκεκριμένες οριακές
-συνθήκες είναι σταθερές στον χρόνο.
-
-\medskip
-\noindent
-Αν οι οριακές παράγωγοι μεταβάλλονται
-με τον χρόνο, ο πίνακας $A$ παραμένει
-ο ίδιος, αλλά το διάνυσμα $\mathbf{b}^{j+1}$
-υπολογίζεται σε κάθε χρονικό βήμα με τις
-γνωστές τιμές των παραγώγων στη νέα χρονική
-στάθμη $t_{j+1}$, όπως στο Παράδειγμα 4.
-
-\newpage
-
-\noindent
-\textbf{Οριακές συνθήκες Robin}
-
-\medskip
-\noindent
-Αντίστοιχα με τη μέθοδο FTCS, θεωρούμε
+Για τη διερεύνηση της μεθόδου θεωρούμε
 την περίπτωση στην οποία η χωρική παράγωγος
-εξαρτάται από την ίδια την τιμή της λύσης
-στα άκρα:
+ισούται με την ίδια την τιμή της λύσης στα άκρα:
 
 \[
 \frac{\partial u}{\partial x}(0,t)=u(0,t),
@@ -1284,11 +1087,16 @@ $\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
 \]
 
 \noindent
-Οι συνθήκες αυτές είναι συνθήκες Robin,
-καθώς συνδέουν τη χωρική παράγωγο
-με την τιμή της λύσης.
+Οι συγκεκριμένες συνθήκες είναι συνθήκες Robin,
+καθώς συνδέουν τη χωρική παράγωγο με την τιμή
+της λύσης. Ακολουθούμε την ίδια διαδικασία με
+εικονικά σημεία (ghost points).
 
 \vspace{1em}
+\noindent
+\textbf{Centered Difference}
+
+\medskip
 \noindent
 Εφαρμόζοντας Centered Difference στη
 νέα χρονική στάθμη $j+1$, έχουμε:
@@ -1361,7 +1169,16 @@ $\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
 \medskip
 \noindent
 Στα εσωτερικά σημεία εφαρμόζουμε
-τον γνωστό τύπο BTCS. Οι πρόσθετοι όροι
+τον γνωστό τύπο BTCS:
+
+\[
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}
+-ru_{i+1}^{j+1}=u_i^j,
+\qquad i=1,\ldots,N_x-2.
+\]
+
+\noindent
+Οι πρόσθετοι όροι
 που προκύπτουν στα άκρα περιέχουν άγνωστες
 τιμές της νέας χρονικής στάθμης και,
 επομένως, ενσωματώνονται στον πίνακα $A$
@@ -1403,6 +1220,279 @@ A\in\mathbb{R}^{N_x\times N_x},
 
 \noindent
 \textbf{Παράδειγμα 3.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20e^x
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος BTCS στα εσωτερικά σημεία γράφεται:
+
+\[
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+=u_i^j,
+\qquad r=\frac{k}{h^2}=0.1.
+\]
+
+\noindent
+Εφαρμόζοντας Centered Difference στις
+οριακές συνθήκες:
+
+\[
+\begin{aligned}
+u_{-1}^{j+1}&=u_1^{j+1}-2hu_0^{j+1},\\
+u_{N_x}^{j+1}&=u_{N_x-2}^{j+1}+2hu_{N_x-1}^{j+1}.
+\end{aligned}
+\]
+
+\noindent
+Επομένως, στα δύο άκρα έχουμε:
+
+\[
+\underbrace{\textcolor{blue}{(1+2r+2rh)}}_{A_{0,0}}u_0^{j+1}
++\underbrace{\textcolor{blue}{(-2r)}}_{A_{0,1}}u_1^{j+1}
+=u_0^j
+\]
+
+\[
+\underbrace{\textcolor{blue}{(-2r)}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^{j+1}
++\underbrace{\textcolor{blue}{(1+2r-2rh)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^{j+1}
+=u_{N_x-1}^j.
+\]
+
+\noindent
+Όπως στη θεωρία, οι πρόσθετοι όροι
+ενσωματώνονται στον πίνακα $A$.
+Επομένως, το σύστημα γράφεται:
+
+\[
+A\mathbf{u}^{j+1}=\mathbf{u}^j
+\]
+
+\vspace{0.5em}
+\noindent
+\textbf{Ορισμός πίνακα}
+
+\[
+A=
+\begin{pmatrix}
+\textcolor{blue}{1+2r+2rh} & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
+-r & 1+2r & -r & \ddots & \vdots\\
+0 & -r & 1+2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -r\\
+0 & \cdots & 0 & \textcolor{blue}{-2r} & \textcolor{blue}{1+2r-2rh}
+\end{pmatrix}
+\]
+
+\[
+N_x=\frac{L}{h}+1=11,
+\qquad
+A\in\mathbb{R}^{11\times11},
+\qquad
+\mathbf{u}^j\in\mathbb{R}^{11\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{import numpy as np}
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[:,0] = 20*np.exp(x)}
+\codeline{}
+\codeline{e = np.ones(Nx)}
+\codeline{A = diags(}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e],}
+\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
+\codeline[1]{format='lil')}
+\codeline{}
+\codeline{A[0,0] = 1+2*r+2*r*h}
+\codeline{A[0,1] = -2*r}
+\codeline{}
+\codeline{A[-1,-2] = -2*r}
+\codeline{A[-1,-1] = 1+2*r-2*r*h}
+\codeline{A = A.tocsr()}
+\codeline{}
+\codeline{i = np.arange(0,Nx)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(A,u[i,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(:,1) = 20*exp(x);}
+\codeline{}
+\codeline{e = ones(Nx,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e], ...}
+\codeline[1]{[-1,0,1],Nx,Nx);}
+\codeline{}
+\codeline{}
+\codeline{A(1,1) = 1+2*r+2*r*h;}
+\codeline{A(1,2) = -2*r;}
+\codeline{}
+\codeline{A(end,end-1) = -2*r;}
+\codeline{A(end,end) = 1+2*r-2*r*h;}
+\codeline{}
+\codeline{}
+\codeline{i = 1:Nx;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\u(i,j);}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[:,j+1] = spsolve(A,u[:,j])}
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(:,j+1) = A\u(:,j);}
+\codeline{end}
+\end{minipage}
+
+
+\end{examplebox}
+
+\newpage
+
+\noindent
+\textbf{Ομογενείς οριακές συνθήκες Neumann}
+
+\medskip
+\noindent
+Όταν η χωρική παράγωγος είναι μηδενική στα
+δύο άκρα, έχουμε:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Από την κεντρική διαφορά προκύπτουν:
+
+\[
+u_{-1}^{j+1}=u_1^{j+1},
+\qquad
+u_{N_x}^{j+1}=u_{N_x-2}^{j+1}.
+\]
+
+\noindent
+Ακολουθώντας την ίδια διαδικασία,
+οι εξισώσεις στα άκρα γίνονται:
+
+\[
+(1+2r)u_0^{j+1}-2ru_1^{j+1}=u_0^j,
+\]
+
+\[
+-2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
+=u_{N_x-1}^j.
+\]
+
+\noindent
+Επομένως, στη συγκεκριμένη περίπτωση δεν
+υπάρχουν οι πρόσθετοι όροι $2rh$ στην κύρια
+διαγώνιο του πίνακα. Το σύστημα γράφεται:
+
+\[
+\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j}
+\]
+
+\[
+A=
+\begin{pmatrix}
+1+2r & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
+-r & 1+2r & -r & \ddots & \vdots\\
+0 & -r & 1+2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -r\\
+0 & \cdots & 0 & \textcolor{blue}{-2r} & 1+2r
+\end{pmatrix}.
+\]
+
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 4.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
 εξίσωση διάχυσης με τη μέθοδο Matrix BTCS
 για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
@@ -1596,263 +1686,6 @@ A\in\mathbb{R}^{11\times11},
 \codeline{for j = 1:Nt-1}
 \codeline[1]{u(:,j+1) = A\u(:,j);}
 \codeline{end}
-\end{minipage}
-
-
-\end{examplebox}
-
-\newpage
-
-\begin{examplebox}
-
-\noindent
-\textbf{Παράδειγμα 4.}
-Να επιλυθεί αριθμητικά η μονοδιάστατη
-εξίσωση διάχυσης με τη μέθοδο Matrix BTCS,
-για $L=2$, $T=0.2$, $h=0.2$ και $k=0.008$.
-
-\[
-\frac{\partial u}{\partial t}
-=\frac{\partial^2u}{\partial x^2},
-\qquad 0\leq x\leq2.
-\]
-
-\noindent
-με αρχική συνθήκη και χρονικά μεταβαλλόμενες
-οριακές συνθήκες Neumann:
-
-\[
-u(x,0)=20+5x-2x^2
-\]
-
-
-\[
-\frac{\partial u}{\partial x}(0,t)=5+2t,
-\qquad
-\frac{\partial u}{\partial x}(L,t)=-3+4t.
-\]
-
-\vspace{1em}
-\noindent
-\textcolor{blue}{\textbf{\small Λύση:}}
-
-\medskip
-\noindent
-Η μέθοδος BTCS στα εσωτερικά σημεία γράφεται:
-
-\[
--ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
-=u_i^j,
-\qquad
-r=\frac{k}{h^2}=0.2.
-\]
-
-\vspace{1em}
-\noindent
-Εφαρμόζοντας Centered Difference
-στις οριακές συνθήκες, προκύπτουν:
-
-\[
-\begin{aligned}
-u_{-1}^{j+1}
-&=u_1^{j+1}-2h(5+2t_{j+1}),\\
-u_{N_x}^{j+1}
-&=u_{N_x-2}^{j+1}+2h(-3+4t_{j+1}).
-\end{aligned}
-\]
-
-\vspace{1em}
-\noindent
-Επομένως, οι σχέσεις BTCS στα άκρα είναι:
-
-\[
-\underbrace{\textcolor{blue}{(1+2r)}}_{A_{0,0}}u_0^{j+1}
-+\underbrace{\textcolor{blue}{(-2r)}}_{A_{0,1}}u_1^{j+1}
-=u_0^j+\underbrace{\textcolor{red}{[-2rh(5+2t_{j+1})]}}_{b_0^{j+1}}
-\]
-
-\[
-\underbrace{\textcolor{blue}{(-2r)}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^{j+1}
-+\underbrace{\textcolor{blue}{(1+2r)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^{j+1}
-=u_{N_x-1}^j+\underbrace{\textcolor{red}{2rh(-3+4t_{j+1})}}_{b_{N_x-1}^{j+1}}.
-\]
-
-\[
-\textcolor{blue}{A}\mathbf{u}^{j+1}
-=\mathbf{u}^j+\textcolor{red}{\mathbf{b}^{j+1}}
-\]
-
-\vspace{0.5em}
-\noindent
-\textbf{Ορισμός πινάκων}
-
-\[
-A=
-\begin{pmatrix}
-1+2r & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
--r & 1+2r & -r & \ddots & \vdots\\
-0 & -r & 1+2r & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & -r\\
-0 & \cdots & 0 & \textcolor{blue}{-2r} & 1+2r
-\end{pmatrix}
-\qquad
-\mathbf{b}^{j+1}
-=2rh
-\begin{pmatrix}
-\textcolor{red}{-(5+2t_{j+1})}\\
-0\\
-\vdots\\
-0\\
-\textcolor{red}{-3+4t_{j+1}}
-\end{pmatrix}
-\]
-
-
-
-
-\vspace{0.5em}
-\noindent
-Ο συνολικός αριθμός χωρικών σημείων είναι:
-
-\[
-N_x=\frac{L}{h}+1
-=\frac{2}{0.2}+1=11.
-\]
-
-\vspace{0.5em}
-\noindent
-Σε αντίθεση με τις συνθήκες Dirichlet,
-τα δύο ακραία σημεία
-περιλαμβάνονται στο διάνυσμα της λύσης,
-
-\[
-A\in\mathbb{R}^{11\times11},
-\qquad
-\mathbf{b}^{j+1}\in\mathbb{R}^{11\times1},
-\qquad
-\mathbf{u}^j\in\mathbb{R}^{11\times1}.
-\]
-
-
-\newpage
-
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small Python (NumPy -- SciPy)}
-
-\medskip
-\codeline{import numpy as np}
-\codeline{from scipy.sparse import diags}
-\codeline{from scipy.sparse.linalg import (}
-\codeline[1]{spsolve)}
-\codeline{}
-\codeline{L = 2}
-\codeline{T = 0.2}
-\codeline{h = 0.2}
-\codeline{k = 0.008}
-\codeline{}
-\codeline{x = np.arange(0,L+h/2,h)}
-\codeline{t = np.arange(0,T+k/2,k)}
-\codeline{}
-\codeline{Nx = len(x)}
-\codeline{Nt = len(t)}
-\codeline{r = k/h**2}
-\codeline{}
-\codeline{u = np.full((Nx,Nt), np.nan)}
-\codeline{u[:,0] = 20+5*x-2*x**2}
-\codeline{}
-\codeline{e = np.ones(Nx)}
-\codeline{A = diags(}
-\codeline[1]{[-r*e,(1+2*r)*e,-r*e],}
-\codeline[1]{[-1,0,1],shape=(Nx,Nx),}
-\codeline[1]{format='lil')}
-\codeline{}
-\codeline{A[0,1] = -2*r}
-\codeline{A[-1,-2] = -2*r}
-\codeline{A = A.tocsr()}
-\codeline{}
-\codeline{b = np.zeros(Nx)}
-\codeline{}
-\codeline{i = np.arange(0,Nx)}
-\codeline{}
-\codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = -2*r*h*(5+2*t[j+1])}
-\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j+1])}
-\codeline[1]{u[i,j+1] = spsolve(}
-\codeline[2]{A,u[i,j]+b)}
-
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-\textbf{\small MATLAB}
-
-\medskip
-\codeline{}
-\codeline{}
-\codeline{}
-\codeline{}
-\codeline{}
-\codeline{L = 2;}
-\codeline{T = 0.2;}
-\codeline{h = 0.2;}
-\codeline{k = 0.008;}
-\codeline{}
-\codeline{x = (0:h:L)';}
-\codeline{t = 0:k:T;}
-\codeline{}
-\codeline{Nx = numel(x);}
-\codeline{Nt = numel(t);}
-\codeline{r = k/h^2;}
-\codeline{}
-\codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+5*x-2*x.^2;}
-\codeline{}
-\codeline{e = ones(Nx,1);}
-\codeline{A = spdiags( ...}
-\codeline[1]{[-r*e,(1+2*r)*e,-r*e], ...}
-\codeline[1]{[-1,0,1],Nx,Nx);}
-\codeline{}
-\codeline{A(1,2) = -2*r;}
-\codeline{A(end,end-1) = -2*r;}
-\codeline{}
-\codeline{}
-\codeline{b = zeros(Nx,1);}
-\codeline{}
-\codeline{i = 1:Nx;}
-\codeline{}
-\codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = -2*r*h*(5+2*t(j+1));}
-\codeline[1]{b(end) = 2*r*h*(-3+4*t(j+1));}
-\codeline[1]{u(i,j+1) = A\(u(i,j)+b);}
-\codeline{}
-\codeline{end}
-
-\end{minipage}
-
-\vspace{2em}
-\noindent
-\textbf{Εναλλακτικά:}
-
-\noindent
-\begin{minipage}[t]{0.48\linewidth}
-
-\codeline{for j in range(Nt-1):}
-\codeline[1]{b[0] = -2*r*h*(5+2*t[j+1])}
-\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j+1])}
-\codeline[1]{u[:,j+1] = spsolve(}
-\codeline[2]{A,u[:,j]+b)}
-
-\end{minipage}
-\hfill
-\begin{minipage}[t]{0.48\linewidth}
-
-\codeline{for j = 1:Nt-1}
-\codeline[1]{b(1) = -2*r*h*(5+2*t(j+1));}
-\codeline[1]{b(end) = 2*r*h*(-3+4*t(j+1));}
-\codeline[1]{u(:,j+1) = A\(u(:,j)+b);}
-\codeline{}
-\codeline{end}
-
 \end{minipage}
 
 
