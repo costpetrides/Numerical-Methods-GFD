@@ -1085,14 +1085,6 @@ A\in\mathbb{R}^{9\times9},
 \subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
 
 \noindent
-Οι οριακές συνθήκες Neumann καθορίζουν
-τη χωρική παράγωγο της λύσης στα άκρα.
-Σε αντίθεση με τις συνθήκες Dirichlet,
-οι τιμές της λύσης στα άκρα δεν είναι γνωστές
-και υπολογίζονται μαζί με τις εσωτερικές τιμές.
-
-\vspace{1em}
-\noindent
 Για τη διερεύνηση της μεθόδου θεωρούμε
 την περίπτωση στην οποία η χωρική παράγωγος
 ισούται με την ίδια την τιμή της λύσης στα άκρα:
@@ -1102,12 +1094,6 @@ A\in\mathbb{R}^{9\times9},
 \qquad
 \frac{\partial u}{\partial x}(L,t)=u(L,t).
 \]
-
-\noindent
-Οι συγκεκριμένες συνθήκες είναι συνθήκες Robin,
-καθώς συνδέουν τη χωρική παράγωγο με την τιμή
-της λύσης. Ακολουθούμε την ίδια διαδικασία με
-εικονικά σημεία (ghost points).
 
 \vspace{1em}
 \noindent
@@ -1148,20 +1134,14 @@ A\in\mathbb{R}^{9\times9},
 \]
 
 \[
-\boxed{
 \underbrace{\textcolor{blue}{(1+2r+2rh)}}_{A_{0,0}}u_0^{j+1}
 +\underbrace{\textcolor{blue}{(-2r)}}_{A_{0,1}}u_1^{j+1}
 =u_0^j
-}
 \]
 
 \vspace{1em}
 \noindent
 \textbf{\small 2. Δεξί άκρο ($i=N_x-1$)}
-
-\medskip
-\noindent
-Αντίστοιχα, έχουμε:
 
 \[
 -ru_{N_x-2}^{j+1}
@@ -1171,14 +1151,10 @@ A\in\mathbb{R}^{9\times9},
 \]
 
 \[
-\boxed{
 \underbrace{\textcolor{blue}{(-2r)}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^{j+1}
 +\underbrace{\textcolor{blue}{(1+2r-2rh)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^{j+1}
 =u_{N_x-1}^j
-}
 \]
-
-\newpage
 
 \noindent
 \textbf{\small 3. Κατασκευή του συστήματος BTCS}
@@ -1223,13 +1199,6 @@ A\in\mathbb{R}^{N_x\times N_x},
 \in\mathbb{R}^{N_x\times1}.
 \]
 
-\noindent
-Όπως και στις συνθήκες Neumann,
-το διάνυσμα της λύσης περιλαμβάνει
-όλα τα χωρικά σημεία. Στη συγκεκριμένη
-περίπτωση τροποποιούνται επιπλέον τα
-δύο ακραία στοιχεία της κύριας διαγωνίου
-του πίνακα $A$.
 
 \newpage
 
@@ -1448,63 +1417,6 @@ A\in\mathbb{R}^{11\times11},
 
 \newpage
 
-\noindent
-\textbf{Ομογενείς οριακές συνθήκες Neumann}
-
-\medskip
-\noindent
-Όταν η χωρική παράγωγος είναι μηδενική στα
-δύο άκρα, έχουμε:
-
-\[
-\frac{\partial u}{\partial x}(0,t)=0,
-\qquad
-\frac{\partial u}{\partial x}(L,t)=0.
-\]
-
-\noindent
-Από την κεντρική διαφορά προκύπτουν:
-
-\[
-u_{-1}^{j+1}=u_1^{j+1},
-\qquad
-u_{N_x}^{j+1}=u_{N_x-2}^{j+1}.
-\]
-
-\noindent
-Ακολουθώντας την ίδια διαδικασία,
-οι εξισώσεις στα άκρα γίνονται:
-
-\[
-(1+2r)u_0^{j+1}-2ru_1^{j+1}=u_0^j,
-\]
-
-\[
--2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
-=u_{N_x-1}^j.
-\]
-
-\noindent
-Επομένως, στη συγκεκριμένη περίπτωση δεν
-υπάρχουν οι πρόσθετοι όροι $2rh$ στην κύρια
-διαγώνιο του πίνακα. Το σύστημα γράφεται:
-
-\[
-\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j}
-\]
-
-\[
-A=
-\begin{pmatrix}
-1+2r & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
--r & 1+2r & -r & \ddots & \vdots\\
-0 & -r & 1+2r & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & -r\\
-0 & \cdots & 0 & \textcolor{blue}{-2r} & 1+2r
-\end{pmatrix}.
-\]
-
-\newpage
 
 \begin{examplebox}
 
@@ -1707,6 +1619,12 @@ A\in\mathbb{R}^{11\times11},
 
 
 \end{examplebox}
+
+
+
+\newpage
+
+
 
 \newpage
 
@@ -1945,5 +1863,10 @@ $u(0.5,0.1)$.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/Implicit/BTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
+
+\end{document}
+
+
+
 
 \end{document}
