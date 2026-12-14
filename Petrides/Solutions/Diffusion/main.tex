@@ -4161,258 +4161,97 @@ u_{N_x-1,N_y-1}^{j+1}
 \textbf{1.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1$, $T=0.1$, $h=0.1$
-και $k=0.002$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=
-20+40\sin(\pi x)\sin(\pi y).
+u(x,y,0)=20+40\sin(\pi x)\sin(\pi y).
 \]
 
 \noindent
 και οριακές συνθήκες Dirichlet:
 
 \[
-u(0,y,t)=20,
-\qquad
-u(L,y,t)=20,
-\]
-
-\[
-u(x,0,t)=20,
-\qquad
-u(x,L,t)=20.
+u(0,y,t)=u(L,y,t)=20,\qquad u(x,0,t)=u(x,L,t)=20.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
-
-
 \vspace{2em}
+
 \noindent
 \textbf{2.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1$, $T=0.1$, $h=0.1$
-και $k=0.002$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=
-10+20x+10y
-+30\sin(\pi x)\sin(\pi y).
+u(x,y,0)=10+20x+10y+30\sin(\pi x)\sin(\pi y).
 \]
 
 \noindent
 και οριακές συνθήκες Dirichlet:
 
 \[
-u(0,y,t)=10+10y,
-\qquad
-u(L,y,t)=30+10y,
+u(0,y,t)=10+10y,\qquad u(L,y,t)=30+10y,
 \]
 
 \[
-u(x,0,t)=10+20x,
-\qquad
-u(x,L,t)=20+20x.
+u(x,0,t)=10+20x,\qquad u(x,L,t)=20+20x.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
-
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
-
 \newpage
+
 \noindent
 \textbf{3.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1.5$, $T=0.06$, $h=0.15$
-και $k=0.003$.
+Δίνονται $L=2$, $T=0.08$, $h=0.2$ και $k=0.004$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
-\]
-
-\noindent
-με αρχική συνθήκη στο εσωτερικό του πεδίου:
-
-\[
-u(x,y,0)=10.
-\]
-
-\noindent
-και οριακές συνθήκες Dirichlet:
-
-\[
-u(0,y,t)=10+10y,
-\qquad
-u(L,y,t)=40+10y,
-\]
-
-\[
-u(x,0,t)=10+20x+f(x),
-\]
-
-\[
-u(x,L,t)=25+20x,
-\]
-
-\noindent
-όπου:
-
-\[
-f(x)=
-\begin{cases}
-20x, & 0\leq x\leq0.5,\\
-10(1.5-x), & 0.5<x\leq1.5.
-\end{cases}
-\]
-
-\vspace{1em}
-\noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
-
-\vspace{1em}
-\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
-
-
-\vspace{2em}
-\noindent
-\textbf{4.}
-Να επιλυθεί αριθμητικά η δισδιάστατη
-εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=2$, $T=0.08$, $h=0.2$
-και $k=0.004$.
-
-\[
-\frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
-\]
-
-\noindent
-με αρχική συνθήκη στο εσωτερικό του πεδίου:
-
-\[
-u(x,y,0)=10.
-\]
-
-\noindent
-και οριακές συνθήκες Dirichlet:
-
-\[
-u(0,y,t)=10+f(y),
-\qquad
-u(L,y,t)=30,
-\]
-
-\[
-u(x,0,t)=10+10x,
-\qquad
-u(x,L,t)=10+10x,
-\]
-
-\noindent
-όπου:
-
-\[
-f(y)=
-\begin{cases}
-20y, & 0\leq y\leq1,\\
-20(2-y), & 1<y\leq2.
-\end{cases}
-\]
-
-\vspace{1em}
-\noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
-
-
-\vspace{1em}
-\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
-
-\newpage
-
-
-
-\vspace{2em}
-\noindent
-\textbf{5.}
-Να επιλυθεί αριθμητικά η δισδιάστατη
-εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=2$, $T=0.08$, $h=0.2$
-και $k=0.004$.
-
-\[
-\frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)=
-\begin{cases}
-50, & 0.5\leq x\leq1.5
-\text{ και }0.5\leq y\leq1.5,\\[4pt]
+u(x,y,0)=\begin{cases}
+50, & 0.5\leq x\leq1.5\text{ και }0.5\leq y\leq1.5,\\
 10, & \text{διαφορετικά}.
 \end{cases}
 \]
@@ -4421,43 +4260,29 @@ u(x,y,0)=
 και οριακές συνθήκες Dirichlet:
 
 \[
-u(0,y,t)=10,
-\qquad
-u(L,y,t)=10,
-\]
-
-\[
-u(x,0,t)=10,
-\qquad
-u(x,L,t)=10.
+u(0,y,t)=u(L,y,t)=10,\qquad u(x,0,t)=u(x,L,t)=10.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
-
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
+\vspace{2em}
 
-\vspace{3em}
 \noindent
-\textbf{6.}
+\textbf{4.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1$, $T=0.1$, $h=0.1$
-και $k=0.002$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
@@ -4471,254 +4296,266 @@ u(x,y,0)=20.
 και οριακές συνθήκες Dirichlet:
 
 \[
-u(0,y,t)=20,
-\qquad
-u(L,y,t)=20,
+u(0,y,t)=u(L,y,t)=20,
 \]
 
 \[
-u(x,0,t)=20,
-\qquad
-u(x,L,t)=20+10t\sin(\pi x).
+u(x,0,t)=20,\qquad u(x,L,t)=20+10t\sin(\pi x).
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
 \newpage
 
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με όρο πηγής με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2}
++30e^{-5t}\sin(\pi x)\sin(\pi y),
+\qquad 0\leq x,y\leq L.
+\]
 
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)=20.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=u(L,y,t)=20,\qquad u(x,0,t)=u(x,L,t)=20.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
 \vspace{2em}
+
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η δισδιάστατη
+εξίσωση διάχυσης με τη μέθοδο FTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,y,0)=20+40\cos(\pi x)\cos(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,y,t)=\frac{\partial u}{\partial x}(L,y,t)=0,
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=\frac{\partial u}{\partial y}(x,L,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να χρησιμοποιηθούν κεντρικές διαφορές (Centered Difference) στις οριακές συνθήκες Neumann.
+
+\vspace{1em}
+\hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
+
+\newpage
+
 \noindent
 \textbf{7.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1$, $T=0.1$, $h=0.1$
-και $k=0.002$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=
-30\sin(\pi x)\cos(\pi y).
-\]
-
-\noindent
-και οριακές συνθήκες Dirichlet:
-
-\[
-u(0,y,t)=10x,
-\qquad
-u(L,y,t)=0.
+u(x,y,0)=20+5x+10y+30\cos(\pi x)\cos(\pi y).
 \]
 
 \noindent
 και οριακές συνθήκες Neumann:
 
 \[
-\frac{\partial u}{\partial y}(x,0,t)=10,
-\qquad
-\frac{\partial u}{\partial y}(x,L,t)=10.
+\frac{\partial u}{\partial x}(0,y,t)=\frac{\partial u}{\partial x}(L,y,t)=5,
+\]
+
+\[
+\frac{\partial u}{\partial y}(x,0,t)=\frac{\partial u}{\partial y}(x,L,t)=10.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$,
-χρησιμοποιώντας Centered Difference
-στις οριακές συνθήκες Neumann.
-
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να χρησιμοποιηθούν κεντρικές διαφορές (Centered Difference) στις οριακές συνθήκες Neumann.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
-\vspace{3em}
+\vspace{2em}
+
 \noindent
 \textbf{8.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=1$, $T=0.1$, $h=0.1$
-και $k=0.002$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=20+10x+10y+5x(1-x)y.
-\]
-
-\noindent
-και οριακές συνθήκες Dirichlet:
-
-\[
-u(0,y,t)=20+10y,
-\qquad
-u(L,y,t)=30+10y.
+u(x,y,0)=20+5x+10y+30\cos(\pi x)\cos(\pi y).
 \]
 
 \noindent
 και οριακές συνθήκες Neumann:
 
 \[
-\frac{\partial u}{\partial y}(x,0,t)
-=10+5x(1-x),
+\frac{\partial u}{\partial x}(0,y,t)=\frac{\partial u}{\partial x}(L,y,t)=5,
 \]
 
 \[
-\frac{\partial u}{\partial y}(x,L,t)
-=10+5x(1-x).
+\frac{\partial u}{\partial y}(x,0,t)=\frac{\partial u}{\partial y}(x,L,t)=10.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$,
-χρησιμοποιώντας Centered Difference
-στις οριακές συνθήκες Neumann.
-
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να χρησιμοποιηθούν Forward Difference στην αριστερή και κάτω πλευρά και Backward Difference στη δεξιά και άνω πλευρά.
+Να συγκριθεί η λύση με εκείνη της Άσκησης 7.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
 \newpage
 
-
-
-
-\vspace{2em}
 \noindent
 \textbf{9.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=2$, $T=0.3$, $h=0.2$
-και $k=0.005$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=
-20+5x+3y+2x^2+y^2+xy.
+u(x,y,0)=20+30\sin(\pi x)\cos(\pi y).
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=u(L,y,t)=20,
 \]
 
 \noindent
 και οριακές συνθήκες Neumann:
 
 \[
-\frac{\partial u}{\partial x}(0,y,t)=5+y,
-\qquad
-\frac{\partial u}{\partial x}(L,y,t)=13+y.
-\]
-
-\[
-\frac{\partial u}{\partial y}(x,0,t)=3+x,
-\qquad
-\frac{\partial u}{\partial y}(x,L,t)=7+x.
+\frac{\partial u}{\partial y}(x,0,t)=\frac{\partial u}{\partial y}(x,L,t)=0.
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$,
-χρησιμοποιώντας Centered Difference
-σε όλες τις οριακές συνθήκες Neumann.
-
-
-
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να χρησιμοποιηθούν κεντρικές διαφορές (Centered Difference) στις οριακές συνθήκες Neumann.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
 
 \vspace{2em}
+
 \noindent
 \textbf{10.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
 εξίσωση διάχυσης με τη μέθοδο FTCS.
-Δίνονται $L=2$, $T=0.3$, $h=0.2$
-και $k=0.005$.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$ και $k=0.002$.
 
 \[
 \frac{\partial u}{\partial t}
-=
-\frac{\partial^2u}{\partial x^2}
-+
-\frac{\partial^2u}{\partial y^2},
-\qquad
-0\leq x,y\leq L.
+=\frac{\partial^2u}{\partial x^2}
++\frac{\partial^2u}{\partial y^2},
+\qquad 0\leq x,y\leq L.
 \]
 
 \noindent
 με αρχική συνθήκη:
 
 \[
-u(x,y,0)
-=
-20+5x+3y+2x^2+y^2+xy.
+u(x,y,0)=20+10y.
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,y,t)=u(L,y,t)=20+10y,
 \]
 
 \noindent
 και οριακές συνθήκες Neumann:
 
 \[
-\frac{\partial u}{\partial x}(0,y,t)=5+y,
-\qquad
-\frac{\partial u}{\partial x}(L,y,t)=13+y.
-\]
-
-\[
-\frac{\partial u}{\partial y}(x,0,t)=3+x,
-\qquad
-\frac{\partial u}{\partial y}(x,L,t)=7+x.
+\frac{\partial u}{\partial y}(x,0,t)=10,\qquad
+\frac{\partial u}{\partial y}(x,L,t)=10+20t\sin(\pi x).
 \]
 
 \vspace{1em}
 \noindent
-Να υπολογιστεί η κατανομή της
-θερμοκρασίας στη χρονική στιγμή $t=T$,
-χρησιμοποιώντας Forward Difference στην
-αριστερή και κάτω πλευρά και Backward Difference
-στη δεξιά και άνω πλευρά του πλέγματος.
+Να υπολογιστεί η κατανομή της θερμοκρασίας στη χρονική στιγμή $t=T$.
+Να χρησιμοποιηθούν κεντρικές διαφορές (Centered Difference) στις οριακές συνθήκες Neumann.
 
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_2D_m.ipynb}{\textcolor{red}{Matlab}}
