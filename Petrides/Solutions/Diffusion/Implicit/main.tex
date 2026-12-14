@@ -1,18 +1,19 @@
+
 \documentclass[12pt,a4paper]{article}
 
 \usepackage[utf8]{inputenc}
 \usepackage[greek,english]{babel}
 \usepackage{alphabeta}
 \usepackage[margin=2cm]{geometry}
-\usepackage{amsmath}
+\usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{pgfplots}
 \pgfplotsset{compat=1.18}
 
 \usepackage[most]{tcolorbox}
-
 \usepackage{tikz}
 \usepackage[hidelinks]{hyperref}
+
 \usetikzlibrary{
     shapes.geometric,
     arrows.meta,
@@ -31,9 +32,6 @@
     bottom=1mm
 }
 
-
-
-
 % Πλαίσιο παραδειγμάτων και ασκήσεων
 \newtcolorbox{examplebox}{
     colback=gray!2,
@@ -43,7 +41,6 @@
     breakable
 }
 
-
 % Εμφάνιση κώδικα με υποστήριξη indentation
 \newcommand{\codeline}[2][0]{%
     \noindent\hspace*{#1em}%
@@ -52,39 +49,38 @@
 
 \begin{document}
 
-
-
-
 \begin{center}
-\large{\textbf{Αριθμητικές Μέθοδοι – Εφαρμογές στα Γεωφυσικά Ρευστά } \\
-\textbf{Σημειώσεις - Πετρίδης Κωνσταντίνος}}
+\large{
+\textbf{Αριθμητικές Μέθοδοι – Εφαρμογές στα Γεωφυσικά Ρευστά}\\
+\textbf{Σημειώσεις - Πετρίδης Κωνσταντίνος}
+}
 \end{center}
 
 \renewcommand{\contentsname}{Περιεχόμενα}
-\hrule 
+\hrule
 \tableofcontents
 \setcounter{page}{1}
 
-
 \newpage
-
-
 
 \section{Εξίσωση Διάχυσης BTCS}
 
 \noindent
-Για τη μονοδιάστατη εξίσωση διάχυσης:
+Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης:
 
 \[
 \frac{\partial u}{\partial t}
 =
 D\frac{\partial^2u}{\partial x^2},
-\qquad a\leq x\leq b,\quad 0\leq t\leq T.
+\qquad
+a\leq x\leq b,\quad 0\leq t\leq T.
 \]
 
 \vspace{1em}
 \noindent
-Ορίζουμε το χωρικό και το χρονικό βήμα:
+Διακριτοποιούμε τον χώρο και τον χρόνο,
+ορίζοντας το χωρικό βήμα $h$ και το χρονικό
+βήμα $k$:
 
 \[
 h=\frac{b-a}{N_x-1},
@@ -92,157 +88,355 @@ h=\frac{b-a}{N_x-1},
 k=\frac{T}{N_t-1}.
 \]
 
+\noindent
+Τα χωρικά σημεία και οι χρονικές στάθμες
+δίνονται αντίστοιχα από:
+
 \[
-x_i=a+ih,\quad i=0,1,\ldots,N_x-1,
-\qquad
-t_j=jk,\quad j=0,1,\ldots,N_t-1.
+x_i=a+ih,
+\qquad i=0,1,\ldots,N_x-1,
 \]
+
+\[
+t_j=jk,
+\qquad j=0,1,\ldots,N_t-1.
+\]
+
+\noindent
+Συμβολίζουμε την αριθμητική προσέγγιση
+της λύσης στο σημείο $(x_i,t_j)$ ως:
+
+\[
+u_i^j\approx u(x_i,t_j).
+\]
+
+\noindent
+Διακρίνουμε τα χωρικά σημεία σε:
+
+\[
+\begin{aligned}
+\text{Συνοριακά σημεία:}\quad
+&i=0,\;N_x-1,\\
+\text{Εσωτερικά σημεία:}\quad
+&i=1,\ldots,N_x-2.
+\end{aligned}
+\]
+
 
 \subsection{Μέθοδος BTCS 1D σε Μορφή Πινάκων}
 
 \noindent
-Στη μέθοδο BTCS (\textlatin{Backward Time Centered Space}),
-η χρονική παράγωγος προσεγγίζεται με οπίσθια
-διαφορά στη χρονική στάθμη $j$:
+Στη μέθοδο BTCS
+(\textlatin{Backward Time Centered Space}),
+η χρονική παράγωγος προσεγγίζεται
+με οπίσθια διαφορά στη χρονική στάθμη $j$:
 
 \[
 \left.\frac{\partial u}{\partial t}\right|_i^j
-\approx\frac{u_i^j-u_i^{j-1}}{k}.
+\approx
+\frac{u_i^j-u_i^{j-1}}{k}.
 \]
 
 \noindent
-Μετατοπίζοντας τους δείκτες $j\longrightarrow j+1$,
-προκύπτει:
+Εφόσον γνωρίζουμε τη λύση στη χρονική
+στάθμη $j$ και επιθυμούμε να υπολογίσουμε
+τη λύση στη χρονική στάθμη $j+1$,
+μετατοπίζουμε τον χρονικό δείκτη
+$j\longrightarrow j+1$:
 
 \[
 \left.\frac{\partial u}{\partial t}\right|_i^{j+1}
-\approx\frac{u_i^{j+1}-u_i^j}{k}.
+\approx
+\frac{u_i^{j+1}-u_i^j}{k}.
 \]
 
 \vspace{1em}
 \noindent
 Η δεύτερη χωρική παράγωγος προσεγγίζεται
-με κεντρικές διαφορές στην ίδια χρονική στάθμη:
+με κεντρικές διαφορές στην ίδια χρονική
+στάθμη $j+1$:
 
 \[
-\left.\frac{\partial^2u}{\partial x^2}\right|_i^{j+1}
+\left.
+\frac{\partial^2u}{\partial x^2}
+\right|_i^{j+1}
 \approx
-\frac{u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}}{h^2}.
+\frac{
+u_{i-1}^{j+1}
+-2u_i^{j+1}
++u_{i+1}^{j+1}
+}{h^2}.
 \]
 
 \vspace{1em}
 \noindent
-Αντικαθιστώντας στην εξίσωση διάχυσης:
+Αντικαθιστώντας τις δύο προσεγγίσεις
+στην εξίσωση διάχυσης, προκύπτει:
 
 \[
 \frac{u_i^{j+1}-u_i^j}{k}
 =
-D\frac{u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}}{h^2}.
+D\frac{
+u_{i-1}^{j+1}
+-2u_i^{j+1}
++u_{i+1}^{j+1}
+}{h^2}.
 \]
 
-\vspace{1em}
+
+\newpage
 \noindent
 Πολλαπλασιάζοντας με $k$ και θέτοντας
-$r=Dk/h^2$, έχουμε:
+
+\[
+r=\frac{Dk}{h^2},
+\]
+
+\noindent
+έχουμε:
 
 \[
 u_i^{j+1}-u_i^j
 =
-ru_{i-1}^{j+1}-2ru_i^{j+1}+ru_{i+1}^{j+1}.
+ru_{i-1}^{j+1}
+-2ru_i^{j+1}
++ru_{i+1}^{j+1}.
 \]
 
 \vspace{1em}
 \noindent
-Μεταφέροντας τους όρους της νέας χρονικής
-στάθμης στο αριστερό μέλος:
+Μεταφέροντας όλους τους όρους της νέας
+χρονικής στάθμης στο αριστερό μέλος,
+προκύπτει η εξίσωση BTCS:
 
 \begin{equation}
 \boxed{
--ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}=u_i^j
+-ru_{i-1}^{j+1}
++(1+2r)u_i^{j+1}
+-ru_{i+1}^{j+1}
+=u_i^j
 }
+\label{eq:btcs}
 \end{equation}
 
+\noindent
+Η εξίσωση εφαρμόζεται στα εσωτερικά
+χωρικά σημεία, για κάθε χρονικό βήμα:
+
 \[
-\underbrace{\color{green!50!black}
--ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+i=1,\ldots,N_x-2,
+\qquad
+j=0,\ldots,N_t-2.
+\]
+
+\[
+\underbrace{
+\color{green!50!black}
+-ru_{i-1}^{j+1}
++(1+2r)u_i^{j+1}
+-ru_{i+1}^{j+1}
 }_{\text{Νέα χρονική στάθμη}}
 =
-\underbrace{\color{blue}u_i^j}_{\text{Γνωστή τιμή}}.
+\underbrace{
+\color{blue}u_i^j
+}_{\text{Γνωστή τιμή}}.
 \]
 
 \vspace{1em}
 \noindent
-Σε αντίθεση με τη μέθοδο FTCS, οι άγνωστες
-εσωτερικές τιμές της νέας χρονικής στάθμης
-είναι συζευγμένες. Επομένως, σε κάθε χρονικό
-βήμα επιλύουμε ένα σύστημα γραμμικών εξισώσεων.
+Σε αντίθεση με τη μέθοδο FTCS, στην οποία
+κάθε εσωτερική τιμή της νέας χρονικής
+στάθμης υπολογίζεται απευθείας από
+γνωστές τιμές της προηγούμενης στάθμης,
+στη μέθοδο BTCS οι εσωτερικές τιμές
+της νέας χρονικής στάθμης είναι συζευγμένες.
+Επομένως, εφαρμόζουμε την εξίσωση
+\eqref{eq:btcs} σε κάθε εσωτερικό χωρικό
+σημείο και σχηματίζουμε ένα σύστημα
+γραμμικών εξισώσεων, το οποίο επιλύουμε
+σε κάθε χρονικό βήμα.
 
-\subsubsection{Ευστάθεια της Μεθόδου BTCS}
-
-\noindent
-Θέτοντας $u_i^j=G^j e^{\mathrm{i}i\theta}$,
-στη διακριτοποιημένη εξίσωση προκύπτει:
-
-\[
-G[1+2r-r(e^{-\mathrm{i}\theta}+e^{\mathrm{i}\theta})]=1.
-\]
-
-\[
-G=\frac{1}{1+4r\sin^2(\theta/2)}.
-\]
-
-\vspace{1em}
-\noindent
-Για $r\geq0$ ισχύει $|G|\leq1$.
-Η μέθοδος είναι άνευ όρων ευσταθής για
-τη γραμμική εξίσωση διάχυσης. Η ακρίβεια
-στο εσωτερικό είναι $O(k+h^2)$.
-
-\newpage
 
 \subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
 
 \noindent
 Στις οριακές συνθήκες Dirichlet οι τιμές
-της λύσης στα δύο άκρα είναι γνωστές.
-Επομένως, σε κάθε χρονικό βήμα υπολογίζουμε
-μόνο τις τιμές στα εσωτερικά σημεία.
+της λύσης στα δύο άκρα του χωρικού
+πλέγματος είναι γνωστές:
+
+\[
+u_0^j=g_L(t_j),
+\qquad
+u_{N_x-1}^j=g_R(t_j).
+\]
+
+\noindent
+Επομένως, σε κάθε χρονικό βήμα
+οι άγνωστες τιμές είναι μόνο εκείνες
+που αντιστοιχούν στα εσωτερικά σημεία.
+
 
 \vspace{1em}
 \noindent
-\textbf{1. Κατασκευή του συστήματος BTCS}
+\textbf{1. Κατασκευή του συστήματος εξισώσεων}
 
 \medskip
 \noindent
 Έστω χωροχρονικό πλέγμα με $N_x=5$
-χωρικά σημεία και $N_t=6$ χρονικά σημεία:
+χωρικά σημεία και $N_t=6$ χρονικές στάθμες:
 
 \[
-i=0,1,2,3,4,\qquad j=0,1,2,3,4,5.
+i=0,1,2,3,4,
+\qquad
+j=0,1,2,3,4,5.
+\]
+
+\noindent
+Τα χωρικά σημεία διακρίνονται σε:
+
+\[
+\begin{aligned}
+\text{Συνοριακά σημεία:}\quad
+&i=0,4,\\
+\text{Εσωτερικά σημεία:}\quad
+&i=1,2,3.
+\end{aligned}
+\]
+
+\begin{center}
+\begin{tikzpicture}
+
+    \draw[gray] (0,0)--(8,0);
+
+    \foreach \i in {0,...,4}{
+        \node[below] at (2*\i,-0.15) {$i=\i$};
+    }
+
+    \foreach \i in {1,2,3}{
+        \fill[green!50!black] (2*\i,0)
+        circle (3pt);
+    }
+
+    \fill[red] (0,0) circle (3pt);
+    \fill[red] (8,0) circle (3pt);
+
+    \node[above,red] at (0,0.15) {$u_0^{j+1}$};
+    \node[above,green!50!black] at (2,0.15)
+    {$u_1^{j+1}$};
+    \node[above,green!50!black] at (4,0.15)
+    {$u_2^{j+1}$};
+    \node[above,green!50!black] at (6,0.15)
+    {$u_3^{j+1}$};
+    \node[above,red] at (8,0.15) {$u_4^{j+1}$};
+
+\end{tikzpicture}
+\end{center}
+
+\noindent
+Εφαρμόζουμε τη γενική εξίσωση BTCS:
+
+\[
+-ru_{i-1}^{j+1}
++(1+2r)u_i^{j+1}
+-ru_{i+1}^{j+1}
+=u_i^j
+\]
+
+\vspace{1em}
+
+\[
+\begin{aligned}
+i=1:\quad&
+\textcolor{red}{-ru_0^{j+1}}
++(1+2r)u_1^{j+1}
+-ru_2^{j+1}
+=u_1^j,\\[6pt]
+i=2:\quad&
+-ru_1^{j+1}
++(1+2r)u_2^{j+1}
+-ru_3^{j+1}
+=u_2^j,\\[6pt]
+i=3:\quad&
+-ru_2^{j+1}
++(1+2r)u_3^{j+1}
+\textcolor{red}{-ru_4^{j+1}}
+=u_3^j.
+\end{aligned}
+\]
+
+\noindent
+Προκύπτουν τρεις εξισώσεις, μία για
+κάθε εσωτερικό σημείο του πλέγματος.
+Οι κόκκινοι όροι αντιστοιχούν στις γνωστές
+οριακές τιμές της χρονικής στάθμης $j+1$.
+
+
+\vspace{1em}
+\noindent
+\textbf{2. Κατασκευή του αρχικού πίνακα}
+
+\medskip
+\noindent
+Για να γράψουμε το σύστημα σε μορφή πινάκων,
+τοποθετούμε τους συντελεστές κάθε εξίσωσης
+στη στήλη που αντιστοιχεί στο αντίστοιχο
+χωρικό σημείο.
+
+\medskip
+\noindent
+Εάν κάποιο χωρικό σημείο δεν εμφανίζεται
+στην εξίσωση, ο αντίστοιχος συντελεστής
+είναι μηδέν.
+
+\[
+\begin{array}{c|ccccc}
+&
+\textcolor{red}{u_0^{j+1}}
+&u_1^{j+1}
+&u_2^{j+1}
+&u_3^{j+1}
+&\textcolor{red}{u_4^{j+1}}
+\\ \hline
+i=1
+&\textcolor{red}{-r}
+&1+2r&-r&0&0
+\\[4pt]
+i=2
+&0&-r&1+2r&-r&0
+\\[4pt]
+i=3
+&0&0&-r&1+2r&\textcolor{red}{-r}
+\end{array}
 \]
 
 \vspace{1em}
 \noindent
-Τα εσωτερικά χωρικά σημεία είναι $i=1,2,3$.
-Εφαρμόζοντας τη μέθοδο BTCS στα τρία
-εσωτερικά σημεία, προκύπτουν:
+Κάθε γραμμή αντιστοιχεί σε μία εξίσωση
+BTCS, ενώ κάθε στήλη αντιστοιχεί σε
+ένα χωρικό σημείο της νέας χρονικής
+στάθμης.
+
+\medskip
+\noindent
+Επομένως, ο αρχικός πίνακας
+$\widetilde{A}$ έχει:
 
 \[
 \begin{aligned}
-\textcolor{red}{-ru_0^{j+1}}+(1+2r)u_1^{j+1}-ru_2^{j+1}&=u_1^j,\\[6pt]
--ru_1^{j+1}+(1+2r)u_2^{j+1}-ru_3^{j+1}&=u_2^j,\\[6pt]
--ru_2^{j+1}+(1+2r)u_3^{j+1}\textcolor{red}{-ru_4^{j+1}}&=u_3^j.
+\text{Αριθμός γραμμών:}\quad &N_x-2=3,\\
+\text{Αριθμός στηλών:}\quad &N_x=5.
 \end{aligned}
 \]
 
-\vspace{2em}
 \noindent
-Οι κόκκινοι όροι είναι γνωστοί από τις
-οριακές συνθήκες στη χρονική στιγμή $j+1$. Οι τρεις εξισώσεις γράφονται:
+Το σύστημα γράφεται σε μορφή πινάκων:
 
 \begin{equation}
-\boxed{\widetilde{A}\mathbf{u}_{\mathrm{full}}^{j+1}
-=\mathbf{u}_{\mathrm{int}}^j}
+\boxed{
+\widetilde{A}\mathbf{u}_{\mathrm{full}}^{j+1}
+=
+\mathbf{u}_{\mathrm{int}}^j
+}
 \end{equation}
 
 \[
@@ -252,110 +446,183 @@ i=0,1,2,3,4,\qquad j=0,1,2,3,4,5.
 0&-r&1+2r&-r&0\\
 0&0&-r&1+2r&\textcolor{red}{-r}
 \end{pmatrix}
-}_{3\times5}
+}_{\widetilde{A}_{3\times5}}
 \underbrace{
 \begin{pmatrix}
 \textcolor{red}{u_0^{j+1}}\\
-u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\\
+u_1^{j+1}\\
+u_2^{j+1}\\
+u_3^{j+1}\\
 \textcolor{red}{u_4^{j+1}}
 \end{pmatrix}
-}_{5\times1}
+}_{\mathbf{u}_{\mathrm{full}}^{j+1}}
 =
 \underbrace{
-\begin{pmatrix}u_1^j\\u_2^j\\u_3^j\end{pmatrix}
-}_{3\times1}.
+\begin{pmatrix}
+u_1^j\\
+u_2^j\\
+u_3^j
+\end{pmatrix}
+}_{\mathbf{u}_{\mathrm{int}}^j}.
 \]
 
-\vspace{2em}
 \noindent
-\textbf{2.  Διαχωρισμός των οριακών συνθηκών}
+Ο πίνακας $\widetilde{A}$ δεν είναι
+τετραγωνικός, καθώς περιλαμβάνει στήλες
+τόσο για τις άγνωστες εσωτερικές τιμές
+όσο και για τις γνωστές συνοριακές τιμές.
+
+
+\newpage
+\noindent
+\textbf{3. Διαχωρισμός των οριακών συνθηκών}
 
 \medskip
 \noindent
-Η πρώτη και η τελευταία στήλη του
-πίνακα $\widetilde{A}$ αντιστοιχούν
-στις γνωστές οριακές τιμές.
+Σκοπός μας είναι να σχηματίσουμε ένα
+σύστημα που να περιλαμβάνει στο αριστερό
+μέλος μόνο τις άγνωστες τιμές. Διαχωρίζουμε τα συνοριακά
+σημεία:
 
 \[
-\widetilde{A}=
+\widetilde{A}
+=
 \left(
 \begin{array}{c|ccc|c}
-\textcolor{red}{-r}&1+2r&-r&0&\textcolor{red}{0}\\
-\textcolor{red}{0}&-r&1+2r&-r&\textcolor{red}{0}\\
-\textcolor{red}{0}&0&-r&1+2r&\textcolor{red}{-r}
+\textcolor{red}{-r}
+&1+2r&-r&0
+&\textcolor{red}{0}\\
+\textcolor{red}{0}
+&-r&1+2r&-r
+&\textcolor{red}{0}\\
+\textcolor{red}{0}
+&0&-r&1+2r
+&\textcolor{red}{-r}
 \end{array}
 \right).
 \]
 
-\vspace{1em}
 \noindent
 Οι τρεις εσωτερικές στήλες σχηματίζουν
-τον τετραγωνικό τριδιαγώνιο πίνακα:
+τον τετραγωνικό τριδιαγώνιο πίνακα $A$,
+ο οποίος περιέχει τους συντελεστές
+των άγνωστων εσωτερικών τιμών:
 
 \[
-\boxed{A=
+A=
 \begin{pmatrix}
 1+2r&-r&0\\
 -r&1+2r&-r\\
 0&-r&1+2r
-\end{pmatrix}_{3\times3}}
+\end{pmatrix}_{3\times3}
 \]
 
-\newpage
+\vspace{1em}
 \noindent
-Μεταφέρουμε τους όρους των οριακών τιμών
-στο δεξί μέλος:
+Οι όροι που αντιστοιχούν στις γνωστές
+οριακές τιμές μεταφέρονται στο δεξί
+μέλος των αντίστοιχων εξισώσεων:
 
 \[
 \begin{aligned}
-(1+2r)u_1^{j+1}-ru_2^{j+1}&=u_1^j+\textcolor{red}{ru_0^{j+1}},\\[6pt]
--ru_1^{j+1}+(1+2r)u_2^{j+1}-ru_3^{j+1}&=u_2^j,\\[6pt]
--ru_2^{j+1}+(1+2r)u_3^{j+1}&=u_3^j+\textcolor{red}{ru_4^{j+1}}.
+(1+2r)u_1^{j+1}-ru_2^{j+1}
+&=
+u_1^j+\textcolor{red}{ru_0^{j+1}},\\[6pt]
+-ru_1^{j+1}+(1+2r)u_2^{j+1}
+-ru_3^{j+1}
+&=
+u_2^j,\\[6pt]
+-ru_2^{j+1}+(1+2r)u_3^{j+1}
+&=
+u_3^j+\textcolor{red}{ru_4^{j+1}}.
 \end{aligned}
 \]
 
-\vspace{1em}
 \noindent
-Οι πρόσθετοι όροι σχηματίζουν το διάνυσμα:
-
-
+Οι πρόσθετοι όροι στο δεξί μέλος
+σχηματίζουν το διάνυσμα των οριακών
+συνθηκών:
 
 \[
-\boxed{\mathbf{b}^{j+1}
+\mathbf{b}^{j+1}
 =
-\begin{pmatrix}ru_0^{j+1}\\0\\ru_4^{j+1}\end{pmatrix}_{3\times1}}
+\begin{pmatrix}
+\textcolor{red}{ru_0^{j+1}}\\
+0\\
+\textcolor{red}{ru_4^{j+1}}
+\end{pmatrix}_{3\times1}
 \]
+
+\noindent
+Παρατηρούμε ότι οι οριακές συνθήκες
+επηρεάζουν άμεσα μόνο την πρώτη και
+την τελευταία εξίσωση του συστήματος.
+
 
 \vspace{1em}
 \noindent
-Επομένως, το σύστημα γράφεται:
+\textbf{4. Τελική μορφή του συστήματος BTCS}
+
+\medskip
+\noindent
+Μετά τον διαχωρισμό των γνωστών
+οριακών τιμών, το σύστημα γράφεται:
 
 \begin{equation}
-\boxed{A\mathbf{u}_{\mathrm{int}}^{j+1}
-=\mathbf{u}_{\mathrm{int}}^j+\mathbf{b}^{j+1}}
+\boxed{
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\mathbf{u}_{\mathrm{int}}^j
++
+\mathbf{b}^{j+1}
+}
+\label{eq:btcs_matrix}
 \end{equation}
 
-\vspace{1em}
 \noindent
 ή αναλυτικά:
 
 \[
 \underbrace{
-\begin{pmatrix}1+2r&-r&0\\-r&1+2r&-r\\0&-r&1+2r\end{pmatrix}
-}_{3\times3}
+\begin{pmatrix}
+1+2r&-r&0\\
+-r&1+2r&-r\\
+0&-r&1+2r
+\end{pmatrix}
+}_{N\times N}
 \underbrace{
-\begin{pmatrix}u_1^{j+1}\\u_2^{j+1}\\u_3^{j+1}\end{pmatrix}
-}_{3\times1}
+\begin{pmatrix}
+\color{green!50!black}u_1^{j+1}\\
+\color{green!50!black}u_2^{j+1}\\
+\color{green!50!black}u_3^{j+1}
+\end{pmatrix}
+}_{N\times 1}
 =
 \underbrace{
-\begin{pmatrix}u_1^j\\u_2^j\\u_3^j\end{pmatrix}
-}_{3\times1}
+\begin{pmatrix}
+\color{blue}u_1^j\\
+\color{blue}u_2^j\\
+\color{blue}u_3^j
+\end{pmatrix}
+}_{N\times 1}
 +
 \underbrace{
-\begin{pmatrix}\textcolor{red}{ru_0^{j+1}}\\0\\\textcolor{red}{ru_4^{j+1}}\end{pmatrix}
-}_{3\times1}.
+\begin{pmatrix}
+\textcolor{red}{ru_0^{j+1}}\\
+0\\
+\textcolor{red}{ru_4^{j+1}}
+\end{pmatrix}
+}_{N\times 1}.
 \]
-     
-    
+
+\vspace{1em}
+\noindent
+Στη γενική περίπτωση, για $N_x$ χωρικά
+σημεία, ο αριθμός των εσωτερικών
+σημείων είναι:
+
+\[
+N=N_x-2.
+\]
 
 \end{document}
