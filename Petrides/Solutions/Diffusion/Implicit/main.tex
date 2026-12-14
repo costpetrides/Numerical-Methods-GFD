@@ -852,4 +852,215 @@ A\in\mathbb{R}^{9\times9},
 
 \end{examplebox}
 
+\newpage
+
+\begin{examplebox}
+
+\noindent
+\textbf{Παράδειγμα 2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS
+για $L=1$, $T=0.1$, $h=0.1$ και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq1.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=
+\begin{cases}
+2x, & 0\leq x\leq0.5,\\
+2(1-x), & 0.5<x\leq1.
+\end{cases}
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=u(1,t)=0.
+\]
+
+\vspace{1em}
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+
+\medskip
+\noindent
+Η μέθοδος BTCS γράφεται:
+
+\[
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+=u_i^j,
+\qquad
+r=\frac{k}{h^2}=0.1.
+\]
+
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες είναι μηδενικές,
+$\mathbf{b}^{j+1}=\mathbf{0}$. Επομένως,
+σε μορφή πινάκων:
+
+\[
+A\mathbf{u}_{\mathrm{int}}^{j+1}
+=
+\mathbf{u}_{\mathrm{int}}^j
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πίνακα}
+
+\[
+A=
+\begin{pmatrix}
+1+2r & -r & 0 & \cdots & 0\\
+-r & 1+2r & -r & \ddots & \vdots\\
+0 & -r & 1+2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -r\\
+0 & \cdots & 0 & -r & 1+2r
+\end{pmatrix}
+\]
+
+\vspace{1em}
+\noindent
+Ο συνολικός αριθμός χωρικών σημείων είναι:
+
+\[
+N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
+\]
+
+\vspace{1em}
+\noindent
+Ο αριθμός των εσωτερικών χωρικών σημείων είναι:
+
+\[
+N=N_x-2=9.
+\]
+
+\vspace{1em}
+\noindent
+Επομένως, οι διαστάσεις είναι:
+
+\[
+A\in\mathbb{R}^{9\times9},
+\qquad
+\mathbf{u}_{\mathrm{int}}^{j}
+\in\mathbb{R}^{9\times1}.
+\]
+
+\newpage
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small Python (NumPy -- SciPy)}
+
+\medskip
+\codeline{from scipy.sparse import diags}
+\codeline{from scipy.sparse.linalg import (}
+\codeline[1]{spsolve)}
+\codeline{}
+\codeline{L = 1}
+\codeline{T = 0.1}
+\codeline{h = 0.1}
+\codeline{k = 0.001}
+\codeline{}
+\codeline{x = np.arange(0,L+h/2,h)}
+\codeline{t = np.arange(0,T+k/2,k)}
+\codeline{}
+\codeline{Nx = len(x)}
+\codeline{Nt = len(t)}
+\codeline{r = k/h**2}
+\codeline{}
+\codeline{u = np.full((Nx,Nt), np.nan)}
+\codeline{u[x <= 0.5,0] = 2*x[x <= 0.5]}
+\codeline{u[x > 0.5,0] = 2*(1-x[x > 0.5])}
+\codeline{}
+\codeline{u[0,:] = 0}
+\codeline{u[-1,:] = 0}
+\codeline{}
+\codeline{N = Nx-2}
+\codeline{e = np.ones(N)}
+\codeline{A = diags(}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e],}
+\codeline[1]{[-1,0,1],shape=(N,N),}
+\codeline[1]{format='csr')}
+\codeline{}
+\codeline{i = np.arange(1,Nx-1)}
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[i,j+1] = spsolve(}
+\codeline[2]{A,u[i,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\textbf{\small MATLAB}
+
+\medskip
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{}
+\codeline{L = 1;}
+\codeline{T = 0.1;}
+\codeline{h = 0.1;}
+\codeline{k = 0.001;}
+\codeline{}
+\codeline{x = (0:h:L)';}
+\codeline{t = 0:k:T;}
+\codeline{}
+\codeline{Nx = numel(x);}
+\codeline{Nt = numel(t);}
+\codeline{r = k/h^2;}
+\codeline{}
+\codeline{u = nan(Nx,Nt);}
+\codeline{u(x <= 0.5,1) = 2*x(x <= 0.5);}
+\codeline{u(x > 0.5,1) = 2*(1-x(x > 0.5));}
+\codeline{}
+\codeline{u(1,:) = 0;}
+\codeline{u(end,:) = 0;}
+\codeline{}
+\codeline{N = Nx-2;}
+\codeline{e = ones(N,1);}
+\codeline{A = spdiags( ...}
+\codeline[1]{[-r*e,(1+2*r)*e,-r*e], ...}
+\codeline[1]{[-1,0,1],N,N);}
+\codeline{}
+\codeline{i = 2:Nx-1;}
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(i,j+1) = A\u(i,j);}
+\codeline{end}
+
+\end{minipage}
+
+\vspace{2em}
+\noindent
+\textbf{Εναλλακτικά:}
+
+\noindent
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j in range(Nt-1):}
+\codeline[1]{u[1:Nx-1,j+1] = spsolve(}
+\codeline[2]{A,u[1:Nx-1,j])}
+
+\end{minipage}
+\hfill
+\begin{minipage}[t]{0.48\linewidth}
+\medskip
+\codeline{for j = 1:Nt-1}
+\codeline[1]{u(2:Nx-1,j+1) = ...}
+\codeline[2]{A\u(2:Nx-1,j);}
+\codeline{end}
+
+\end{minipage}
+
+\end{examplebox}
+
 \end{document}
