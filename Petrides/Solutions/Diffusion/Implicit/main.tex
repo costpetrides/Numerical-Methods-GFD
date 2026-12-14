@@ -1243,7 +1243,7 @@ $-2r$ προκύπτουν από την αντικατάσταση
 \vspace{1em}
 \noindent
 Στην περίπτωση των ομογενών συνθηκών
-Neumann (μηδενικές παράγωγοι και στα δύο άκρα), οπότε
+Neumann (μηδενικές παράγωγοι και στα δύο άκρα),
 $\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
 
 \[
@@ -1264,6 +1264,138 @@ $\mathbf{b}=\mathbf{0}$ και η μέθοδος γράφεται:
 υπολογίζεται σε κάθε χρονικό βήμα με τις
 γνωστές τιμές των παραγώγων στη νέα χρονική
 στάθμη $t_{j+1}$, όπως στο Παράδειγμα 4.
+
+\newpage
+
+\noindent
+\textbf{Οριακές συνθήκες Robin}
+
+\medskip
+\noindent
+Αντίστοιχα με τη μέθοδο FTCS, θεωρούμε
+την περίπτωση στην οποία η χωρική παράγωγος
+εξαρτάται από την ίδια την τιμή της λύσης
+στα άκρα:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=u(L,t).
+\]
+
+\noindent
+Οι συνθήκες αυτές είναι συνθήκες Robin,
+καθώς συνδέουν τη χωρική παράγωγο
+με την τιμή της λύσης.
+
+\vspace{1em}
+\noindent
+Εφαρμόζοντας Centered Difference στη
+νέα χρονική στάθμη $j+1$, έχουμε:
+
+\[
+\begin{aligned}
+\frac{u_1^{j+1}-\textcolor{red}{u_{-1}^{j+1}}}{2h}
+=u_0^{j+1}
+&\quad\Longrightarrow\quad
+\textcolor{red}{u_{-1}^{j+1}}
+=u_1^{j+1}-2hu_0^{j+1},\\[6pt]
+\frac{\textcolor{red}{u_{N_x}^{j+1}}-u_{N_x-2}^{j+1}}{2h}
+=u_{N_x-1}^{j+1}
+&\quad\Longrightarrow\quad
+\textcolor{red}{u_{N_x}^{j+1}}
+=u_{N_x-2}^{j+1}+2hu_{N_x-1}^{j+1}.
+\end{aligned}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{\small 1. Αριστερό άκρο ($i=0$)}
+
+\medskip
+\noindent
+Αντικαθιστούμε το εικονικό σημείο
+στην εξίσωση BTCS:
+
+\[
+-r\left(u_1^{j+1}-2hu_0^{j+1}\right)
++(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
+\]
+
+\[
+\boxed{
+\underbrace{\textcolor{blue}{(1+2r+2rh)}}_{A_{0,0}}u_0^{j+1}
++\underbrace{\textcolor{blue}{(-2r)}}_{A_{0,1}}u_1^{j+1}
+=u_0^j
+}
+\]
+
+\vspace{1em}
+\noindent
+\textbf{\small 2. Δεξί άκρο ($i=N_x-1$)}
+
+\medskip
+\noindent
+Αντίστοιχα, έχουμε:
+
+\[
+-ru_{N_x-2}^{j+1}
++(1+2r)u_{N_x-1}^{j+1}
+-r\left(u_{N_x-2}^{j+1}+2hu_{N_x-1}^{j+1}\right)
+=u_{N_x-1}^j.
+\]
+
+\[
+\boxed{
+\underbrace{\textcolor{blue}{(-2r)}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^{j+1}
++\underbrace{\textcolor{blue}{(1+2r-2rh)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^{j+1}
+=u_{N_x-1}^j
+}
+\]
+
+\newpage
+
+\noindent
+\textbf{\small 3. Κατασκευή του συστήματος BTCS}
+
+\medskip
+\noindent
+Στα εσωτερικά σημεία εφαρμόζουμε
+τον γνωστό τύπο BTCS. Οι πρόσθετοι όροι
+που προκύπτουν στα άκρα περιέχουν άγνωστες
+τιμές της νέας χρονικής στάθμης και,
+επομένως, ενσωματώνονται στον πίνακα $A$
+και όχι στο διάνυσμα $\mathbf{b}$.
+
+\[
+\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^{j}}
+\]
+
+\[
+A=
+\begin{pmatrix}
+\textcolor{blue}{1+2r+2rh} & \textcolor{blue}{-2r} & 0 & \cdots & 0\\
+-r & 1+2r & -r & \ddots & \vdots\\
+0 & -r & 1+2r & \ddots & 0\\
+\vdots & \ddots & \ddots & \ddots & -r\\
+0 & \cdots & 0 & \textcolor{blue}{-2r} & \textcolor{blue}{1+2r-2rh}
+\end{pmatrix}
+\]
+
+\[
+A\in\mathbb{R}^{N_x\times N_x},
+\qquad
+\mathbf{u}^{j},\mathbf{u}^{j+1}
+\in\mathbb{R}^{N_x\times1}.
+\]
+
+\noindent
+Όπως και στις συνθήκες Neumann,
+το διάνυσμα της λύσης περιλαμβάνει
+όλα τα χωρικά σημεία. Στη συγκεκριμένη
+περίπτωση τροποποιούνται επιπλέον τα
+δύο ακραία στοιχεία της κύριας διαγωνίου
+του πίνακα $A$.
 
 \newpage
 
