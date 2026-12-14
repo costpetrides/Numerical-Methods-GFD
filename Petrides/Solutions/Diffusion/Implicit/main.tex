@@ -958,64 +958,225 @@ A\in\mathbb R^{9\times9},
 
 
 \subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
-Θεωρούμε
+
+\noindent
+Όπως και στη μέθοδο FTCS 1D, οι οριακές
+συνθήκες Neumann καθορίζουν τη χωρική
+παράγωγο στα δύο άκρα:
+
 \[
-u_x(a,t)=g_L(t),\qquad u_x(b,t)=g_R(t).
+\frac{\partial u}{\partial x}(a,t)=g_a(t),
+\qquad
+\frac{\partial u}{\partial x}(b,t)=g_b(t).
 \]
-Οι κεντρικές διαφορές δίνουν, σε κάθε χρονική στάθμη $m$,
+
+\noindent
+Σε αντίθεση με τις συνθήκες Dirichlet,
+οι τιμές της λύσης στα άκρα δεν είναι
+γνωστές και υπολογίζονται μαζί με τις
+εσωτερικές τιμές.
+
+\vspace{1em}
+\noindent
+\textbf{Centered Difference}
+
+\medskip
+\noindent
+Χρησιμοποιώντας εικονικά σημεία
+(ghost points) στη χρονική στάθμη $j+1$:
+
 \[
-\frac{u_1^m-u_{-1}^m}{2h}=g_L(t_m)
-\Rightarrow u_{-1}^m=u_1^m-2hg_L(t_m),
+\begin{aligned}
+\frac{u_1^{j+1}-u_{-1}^{j+1}}{2h}=g_a(t_{j+1})
+&\quad\Longrightarrow\quad
+u_{-1}^{j+1}=u_1^{j+1}-2hg_a(t_{j+1}),\\[6pt]
+\frac{u_{N_x}^{j+1}-u_{N_x-2}^{j+1}}{2h}=g_b(t_{j+1})
+&\quad\Longrightarrow\quad
+u_{N_x}^{j+1}=u_{N_x-2}^{j+1}+2hg_b(t_{j+1}).
+\end{aligned}
 \]
+
+\vspace{1em}
+\noindent
+Στο αριστερό άκρο ($i=0$), η BTCS γράφεται:
+
 \[
-\frac{u_{N_x}^m-u_{N_x-2}^m}{2h}=g_R(t_m)
-\Rightarrow u_{N_x}^m=u_{N_x-2}^m+2hg_R(t_m).
+-ru_{-1}^{j+1}+(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
 \]
-Αντικαθιστώντας στη διακριτοποιημένη εξίσωση:
+
+\noindent
+Αντικαθιστώντας το εικονικό σημείο:
+
 \[
-(1+2r)u_0^{j+1}-2ru_1^{j+1}
-=u_0^j-2rhg_L(t_{j+1}),
-\]
-\[
--2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
-=u_{N_x-1}^j+2rhg_R(t_{j+1}).
-\]
-Για $L=R=0$ έχουμε $N=N_x$ και
-\[
-A=\begin{pmatrix}
-1+2r&-2r&0&\cdots&0\\
--r&1+2r&-r&\ddots&\vdots\\
-0&\ddots&\ddots&\ddots&0\\
-\vdots&\ddots&-r&1+2r&-r\\
-0&\cdots&0&-2r&1+2r
-\end{pmatrix}_{N\times N}.
+-r(u_1^{j+1}-2hg_a(t_{j+1}))
++(1+2r)u_0^{j+1}-ru_1^{j+1}=u_0^j.
 \]
 
 \[
-\mathbf{b}^{j+1}=2rh[-g_L(t_{j+1})\mathbf e_1+g_R(t_{j+1})\mathbf e_N].
+\boxed{(1+2r)u_0^{j+1}-2ru_1^{j+1}
+=u_0^j-2rhg_a(t_{j+1})}
 \]
-Για μικτές συνθήκες τροποποιούμε μόνο τη γραμμή του άκρου
-Neumann και χρησιμοποιούμε τη συνεισφορά Dirichlet στο άλλο άκρο.
-Για ομογενείς συνθήκες Neumann ισχύει $\mathbf{b}=\mathbf 0$.
+
+\vspace{1em}
+\noindent
+Αντίστοιχα, στο δεξί άκρο ($i=N_x-1$):
+
+\[
+-ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}-ru_{N_x}^{j+1}
+=u_{N_x-1}^j.
+\]
+
+\[
+-ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
+-r(u_{N_x-2}^{j+1}+2hg_b(t_{j+1}))=u_{N_x-1}^j.
+\]
+
+\[
+\boxed{-2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
+=u_{N_x-1}^j+2rhg_b(t_{j+1})}
+\]
+
+\vspace{1em}
+\noindent
+Στα εσωτερικά σημεία εφαρμόζουμε
+τον γνωστό τύπο BTCS. Επειδή πλέον
+περιλαμβάνονται και τα δύο άκρα,
+έχουμε $L=R=0$ και $N=N_x$.
+
+\[
+\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j+\mathbf{b}^{j+1}}
+\]
+
+\[
+\resizebox{\linewidth}{!}{$\displaystyle
+\mathbf{u}^j=\begin{pmatrix}u_0^j\\u_1^j\\\vdots\\u_{N_x-1}^j\end{pmatrix},
+\quad A=\begin{pmatrix}
+\textcolor{blue}{1+2r}&\textcolor{blue}{-2r}&0&\cdots&0\\
+-r&1+2r&-r&\ddots&\vdots\\
+0&-r&1+2r&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&-r\\
+0&\cdots&0&\textcolor{blue}{-2r}&\textcolor{blue}{1+2r}
+\end{pmatrix},
+\quad\mathbf{b}^{j+1}=2rh\begin{pmatrix}
+\textcolor{red}{-g_a(t_{j+1})}\\0\\\vdots\\\textcolor{red}{g_b(t_{j+1})}
+\end{pmatrix}
+$}
+\]
+
+\vspace{1em}
+\noindent
+Οι διαστάσεις των πινάκων είναι:
+
+\[
+A\in\mathbb{R}^{N_x\times N_x},
+\qquad
+\mathbf{u}^j,\mathbf{b}^{j+1}\in\mathbb{R}^{N_x\times1}.
+\]
+
+\noindent
+Στην περίπτωση των ομογενών συνθηκών
+Neumann, $g_a(t)=g_b(t)=0$, οπότε
+$\mathbf{b}^{j+1}=\mathbf{0}$:
+
+\[
+\boxed{A\mathbf{u}^{j+1}=\mathbf{u}^j}
+\]
+
+\noindent
+Για μεικτές συνθήκες τροποποιούμε μόνο
+τη γραμμή του άκρου Neumann και διαχωρίζουμε
+τη γνωστή τιμή Dirichlet όπως προηγουμένως.
+
+\newpage
 
 \begin{examplebox}
 
 \noindent
 \textbf{Παράδειγμα 3.}
-Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ με
-$T=0.1$, $h=0.1$, $k=0.001$,
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS,
+για $a=0$, $b=2$, $T=0.2$, $h=0.2$ και $k=0.008$.
+
 \[
-u(x,0)=20+30\cos(\pi x),\qquad u_x(0,t)=u_x(1,t)=0.
+\frac{\partial u}{\partial t}=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq2.
 \]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+5x-2x^2
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=5+2t,
+\qquad
+\frac{\partial u}{\partial x}(2,t)=-3+4t.
+\]
+
 \vspace{1em}
 \noindent
 \textcolor{blue}{\textbf{\small Λύση:}}
 
 \medskip
 \noindent
-$N_x=11$, $N_t=101$, $r=0.1$, $L=R=0$, $N=11$.
-Οι δύο ακραίες γραμμές τροποποιούνται σύμφωνα με τις
-συνθήκες Neumann. Το διάνυσμα $\mathbf{b}$ είναι μηδενικό.
+Η μέθοδος BTCS στα εσωτερικά σημεία γράφεται:
+
+\[
+-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}=u_i^j,
+\qquad r=\frac{k}{h^2}=0.2.
+\]
+
+\vspace{1em}
+\noindent
+Εφαρμόζοντας Centered Difference στις
+οριακές συνθήκες, προκύπτουν:
+
+\[
+\begin{aligned}
+u_{-1}^{j+1}&=u_1^{j+1}-2h(5+2t_{j+1}),\\[6pt]
+u_{N_x}^{j+1}&=u_{N_x-2}^{j+1}+2h(-3+4t_{j+1}).
+\end{aligned}
+\]
+
+\[
+\underbrace{\textcolor{blue}{(1+2r)}}_{A_{0,0}}u_0^{j+1}
++\underbrace{\textcolor{blue}{(-2r)}}_{A_{0,1}}u_1^{j+1}
+=u_0^j+\underbrace{\textcolor{red}{[-2rh(5+2t_{j+1})]}}_{b_0^{j+1}}
+\]
+
+\[
+\underbrace{\textcolor{blue}{(-2r)}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^{j+1}
++\underbrace{\textcolor{blue}{(1+2r)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^{j+1}
+=u_{N_x-1}^j+\underbrace{\textcolor{red}{2rh(-3+4t_{j+1})}}_{b_{N_x-1}^{j+1}}.
+\]
+
+\vspace{1em}
+\noindent
+\textbf{Ορισμός πινάκων}
+
+\[
+A=\begin{pmatrix}
+\textcolor{blue}{1+2r}&\textcolor{blue}{-2r}&0&\cdots&0\\
+-r&1+2r&-r&\ddots&\vdots\\
+0&-r&1+2r&\ddots&0\\
+\vdots&\ddots&\ddots&\ddots&-r\\
+0&\cdots&0&\textcolor{blue}{-2r}&\textcolor{blue}{1+2r}
+\end{pmatrix}
+\qquad
+\mathbf{b}^{j+1}=2rh\begin{pmatrix}
+\textcolor{red}{-(5+2t_{j+1})}\\0\\\vdots\\\textcolor{red}{-3+4t_{j+1}}
+\end{pmatrix}.
+\]
+
+\[
+N_x=\frac{2-0}{0.2}+1=11,\qquad
+N_t=\frac{0.2}{0.008}+1=26,\qquad L=R=0.
+\]
 
 \vspace{1em}
 \noindent
@@ -1036,15 +1197,15 @@ A\in\mathbb R^{11\times11},
 \codeline{from scipy.sparse.linalg import (}
 \codeline[1]{spsolve)}
 \codeline{}
-\codeline{a, z = 0, 1}
-\codeline{T, h, k = 0.1, 0.1, 0.001}
+\codeline{a, z = 0, 2}
+\codeline{T, h, k = 0.2, 0.2, 0.008}
 \codeline{x = np.arange(a,z+h/2,h)}
 \codeline{t = np.arange(0,T+k/2,k)}
 \codeline{Nx, Nt = len(x), len(t)}
 \codeline{r = k/h**2}
 \codeline{}
 \codeline{u = np.full((Nx,Nt),np.nan)}
-\codeline{u[:,0] = 20+30*np.cos(np.pi*x)}
+\codeline{u[:,0] = 20+5*x-2*x**2}
 \codeline{}
 \codeline{L, R = 0, 0}
 \codeline{N = Nx-L-R}
@@ -1057,8 +1218,8 @@ A\in\mathbb R^{11\times11},
 \medskip
 \codeline{clc; clear; close all;}
 \codeline{}
-\codeline{a = 0; z = 1;}
-\codeline{T = 0.1; h = 0.1; k = 0.001;}
+\codeline{a = 0; z = 2;}
+\codeline{T = 0.2; h = 0.2; k = 0.008;}
 \codeline{x = (a:h:z)';}
 \codeline{t = 0:k:T;}
 \codeline{Nx = numel(x);}
@@ -1066,7 +1227,7 @@ A\in\mathbb R^{11\times11},
 \codeline{r = k/h^2;}
 \codeline{}
 \codeline{u = nan(Nx,Nt);}
-\codeline{u(:,1) = 20+30*cos(pi*x);}
+\codeline{u(:,1) = 20+5*x-2*x.^2;}
 \codeline{}
 \codeline{L = 0; R = 0;}
 \codeline{N = Nx-L-R;}
@@ -1090,6 +1251,8 @@ A\in\mathbb R^{11\times11},
 \codeline{b = np.zeros(N)}
 \codeline{}
 \codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j+1])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j+1])}
 \codeline[1]{u[i,j+1] = spsolve(}
 \codeline[2]{A,u[i,j]+b)}
 \end{minipage}
@@ -1108,6 +1271,8 @@ A\in\mathbb R^{11\times11},
 \codeline{b = zeros(N,1);}
 \codeline{}
 \codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j+1));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j+1));}
 \codeline[1]{u(i,j+1) = A\(u(i,j)+b);}
 \codeline{end}
 \end{minipage}
@@ -1124,6 +1289,8 @@ $L$ και $R$ στον χρονικό βρόχο:
 
 \medskip
 \codeline{for j in range(Nt-1):}
+\codeline[1]{b[0] = -2*r*h*(5+2*t[j+1])}
+\codeline[1]{b[-1] = 2*r*h*(-3+4*t[j+1])}
 \codeline[1]{u[L:Nx-R,j+1] = spsolve(}
 \codeline[2]{A,u[L:Nx-R,j]+b)}
 \end{minipage}
@@ -1133,6 +1300,8 @@ $L$ και $R$ στον χρονικό βρόχο:
 
 \medskip
 \codeline{for j = 1:Nt-1}
+\codeline[1]{b(1) = -2*r*h*(5+2*t(j+1));}
+\codeline[1]{b(end) = 2*r*h*(-3+4*t(j+1));}
 \codeline[1]{u(L+1:Nx-R,j+1) = ...}
 \codeline[2]{A\(u(L+1:Nx-R,j)+b);}
 \codeline{end}
@@ -1140,37 +1309,240 @@ $L$ και $R$ στον χρονικό βρόχο:
 \end{examplebox}
 \newpage
 
+\subsubsection{Ασκήσεις}
+
+\noindent
+\textbf{1.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+30x+20\sin(\pi x)
+\]
+
+\noindent
+και οριακές συνθήκες Dirichlet:
+
+\[
+u(0,t)=10,\qquad u(L,t)=40.
+\]
+
+\noindent
+Να υπολογιστεί το διάνυσμα της λύσης
+στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+
+
+\vspace{2em}
+\noindent
+\textbf{2.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+30x+15\sin(2\pi x)
+\]
+
+\noindent
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Dirichlet:
+
+\[
+u(0,t)=20+5\sin(10\pi t),
+\qquad
+u(L,t)=50+40t.
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.35,0.1)$.
+
+\vspace{1em}
+
+
+
+
+\vspace{2em}
+\noindent
+\textbf{3.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.002$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=30+20\cos(\pi x)
+\]
+
+\noindent
+και ομογενείς οριακές συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=0,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=0.
+\]
+
+\noindent
+Να υπολογιστεί η κατανομή της θερμοκρασίας
+στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+
 
 \newpage
+\noindent
+\textbf{4.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
 
-\subsubsection{Ασκήσεις}
-\begin{examplebox}
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
 
 \noindent
-\textbf{Άσκηση 1.}
-Στο $[0,1]$, με $T=0.1$, $h=0.1$, $k=0.005$,
-να επιλυθεί η εξίσωση διάχυσης με
-$u(x,0)=20+40x+10\sin(\pi x)$,
-$u(0,t)=20$, $u(1,t)=60$.
-Να προσδιοριστούν οι πίνακες και το διάνυσμα οριακών συνθηκών.
-\end{examplebox}
-\begin{examplebox}
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+4x-\frac{3}{2}x^2
+\]
 
 \noindent
-\textbf{Άσκηση 2.}
-Για το ίδιο πλέγμα, $u(x,0)=20+10x^2$,
-$u(0,t)=20$, $u_x(1,t)=20$.
-Να προσδιοριστούν $L,R,N$ και να επιλυθεί το σύστημα.
-\end{examplebox}
-\begin{examplebox}
+και χρονικά μεταβαλλόμενες οριακές
+συνθήκες Neumann:
+
+\[
+\frac{\partial u}{\partial x}(0,t)
+=4+2\sin(5\pi t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=1-3t.
+\]
 
 \noindent
-\textbf{Άσκηση 3.}
-Για το ίδιο πλέγμα, $u(x,0)=20+10x$,
-$u_x(0,t)=10$, $u_x(1,t)=10+20t$.
-Να κατασκευαστεί το χρονικά μεταβαλλόμενο διάνυσμα οριακών συνθηκών.
-\end{examplebox}
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
 
+\vspace{1em}
+
+
+
+\vspace{2em}
+\noindent
+\textbf{5.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS.
+Στο δεξί άκρο να χρησιμοποιηθεί
+Centered Difference.
+Δίνονται $L=1$, $T=0.2$, $h=0.05$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=10+5x+10\sin\left(\frac{\pi x}{2}\right)
+\]
+
+\noindent
+και μεικτές οριακές συνθήκες
+Dirichlet και Neumann:
+
+\[
+u(0,t)=10+20t,
+\qquad
+\frac{\partial u}{\partial x}(L,t)=5+2t.
+\]
+
+\noindent
+Να προσδιοριστεί η θερμοκρασία στο δεξί
+άκρο στη χρονική στιγμή $t=T$.
+
+\vspace{1em}
+
+
+\vspace{2em}
+\noindent
+\textbf{6.}
+Να επιλυθεί αριθμητικά η μονοδιάστατη
+εξίσωση διάχυσης με τη μέθοδο Matrix BTCS,
+χρησιμοποιώντας Centered Difference
+στις οριακές συνθήκες.
+Δίνονται $L=1$, $T=0.1$, $h=0.1$
+και $k=0.001$.
+
+\[
+\frac{\partial u}{\partial t}
+=\frac{\partial^2u}{\partial x^2},
+\qquad 0\leq x\leq L.
+\]
+
+\noindent
+με αρχική συνθήκη:
+
+\[
+u(x,0)=20+20x-20x^2
+\]
+
+\noindent
+και οριακές συνθήκες Robin:
+
+\[
+\frac{\partial u}{\partial x}(0,t)=u(0,t),
+\qquad
+\frac{\partial u}{\partial x}(L,t)=-u(L,t).
+\]
+
+\noindent
+Να προσδιοριστεί επίσης η τιμή
+$u(0.5,0.1)$.
+
+\vspace{1em}
 
 
 \end{document}
