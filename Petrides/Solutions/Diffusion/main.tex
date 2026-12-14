@@ -4157,7 +4157,6 @@ u_{N_x-1,N_y-1}^{j+1}
 
 \subsubsection{Ασκήσεις}
 
-\vspace{1em}
 \noindent
 \textbf{1.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
@@ -4209,7 +4208,7 @@ u(x,L,t)=20.
 
 
 
-\vspace{3em}
+\vspace{2em}
 \noindent
 \textbf{2.}
 Να επιλυθεί αριθμητικά η δισδιάστατη
@@ -5813,26 +5812,7 @@ A\in\mathbb{R}^{9\times9},
 \in\mathbb{R}^{9\times1}.
 \]
 
-\vspace{1em}
-\noindent
-Οι οριακές συνθήκες είναι γνωστές για όλα
-τα χρονικά βήματα. Επομένως, μπορούμε να
-υπολογίσουμε τα διανύσματα $\mathbf{b}^{j}$
-εκ των προτέρων και να τα αποθηκεύσουμε
-ως στήλες του πίνακα
 
-\[
-B=\begin{bmatrix}
-\mathbf{b}^{0}&\mathbf{b}^{1}&\cdots&
-\mathbf{b}^{N_t-1}
-\end{bmatrix}
-\in\mathbb{R}^{9\times101},
-\qquad N_t=\frac{T}{k}+1=101.
-\]
-
-\noindent
-Σε κάθε χρονικό βήμα χρησιμοποιείται η
-αντίστοιχη στήλη του $B$.
 
 \newpage
 
@@ -6071,15 +6051,13 @@ $\mathbf{b}^j=\mathbf{0}$ και η μέθοδος γράφεται:
 \]
 
 \noindent
-με αρχική συνθήκη:
+με αρχική συνθήκη και χρονικά μεταβαλλόμενες
+οριακές συνθήκες Neumann:
 
 \[
 u(x,0)=20+5x-2x^2
 \]
 
-\noindent
-και χρονικά μεταβαλλόμενες
-οριακές συνθήκες Neumann:
 
 \[
 \frac{\partial u}{\partial x}(0,t)=5+2t,
@@ -6122,82 +6100,53 @@ u_{N_x}^j
 
 \[
 u_0^{j+1}
-=(1-2r)u_0^j+2ru_1^j
--2rh(5+2t_j)
+=\underbrace{\textcolor{blue}{(1-2r)}}_{A_{0,0}}u_0^j
++\underbrace{\textcolor{blue}{2r}}_{A_{0,1}}u_1^j
++\underbrace{\textcolor{red}{[-2rh(5+2t_j)]}}_{b_0^j}
 \]
 
 \[
 u_{N_x-1}^{j+1}
-=2ru_{N_x-2}^j+
-(1-2r)u_{N_x-1}^j
-+2rh(-3+4t_j).
+=\underbrace{\textcolor{blue}{2r}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^j
++\underbrace{\textcolor{blue}{(1-2r)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^j
++\underbrace{\textcolor{red}{2rh(-3+4t_j)}}_{b_{N_x-1}^j}.
 \]
-
-\vspace{1em}
-\noindent
-Σε μορφή πινάκων:
 
 \[
 \mathbf{u}^{j+1}
-=A\mathbf{u}^j+\mathbf{b}^j
+=\textcolor{blue}{A}\mathbf{u}^j
++\textcolor{red}{\mathbf{b}^j}
 \]
 
-\vspace{1em}
+\vspace{0.5em}
 \noindent
 \textbf{Ορισμός πινάκων}
 
 \[
 A=
 \begin{pmatrix}
-1-2r & 2r & 0 & \cdots & 0\\
+\textcolor{blue}{1-2r} & \textcolor{blue}{2r} & 0 & \cdots & 0\\
 r & 1-2r & r & \ddots & \vdots\\
 0 & r & 1-2r & \ddots & 0\\
 \vdots & \ddots & \ddots & \ddots & r\\
-0 & \cdots & 0 & 2r & 1-2r
+0 & \cdots & 0 & \textcolor{blue}{2r} & \textcolor{blue}{1-2r}
 \end{pmatrix}
-\]
-
-\[
+\qquad
 \mathbf{b}^j
 =2rh
 \begin{pmatrix}
--(5+2t_j)\\
+\textcolor{red}{-(5+2t_j)}\\
 0\\
 \vdots\\
 0\\
--3+4t_j
-\end{pmatrix},
-\qquad t_j=jk.
-\]
-
-\vspace{1em}
-\noindent
-Για $r=0.2$ και $h=0.2$, έχουμε:
-
-\[
-A=
-\begin{pmatrix}
-0.6 & 0.4 & 0 & \cdots & 0\\
-0.2 & 0.6 & 0.2 & \ddots & \vdots\\
-0 & 0.2 & 0.6 & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & 0.2\\
-0 & \cdots & 0 & 0.4 & 0.6
+\textcolor{red}{-3+4t_j}
 \end{pmatrix}
 \]
 
-\[
-\mathbf{b}^j
-=0.08
-\begin{pmatrix}
--(5+2t_j)\\
-0\\
-\vdots\\
-0\\
--3+4t_j
-\end{pmatrix}.
-\]
 
-\vspace{1em}
+
+
+\vspace{0.5em}
 \noindent
 Ο συνολικός αριθμός χωρικών σημείων είναι:
 
@@ -6206,13 +6155,11 @@ N_x=\frac{L}{h}+1
 =\frac{2}{0.2}+1=11.
 \]
 
-\vspace{1em}
+\vspace{0.5em}
 \noindent
 Σε αντίθεση με τις συνθήκες Dirichlet,
 τα δύο ακραία σημεία
-περιλαμβάνονται στο διάνυσμα της λύσης.
-
-Επομένως, οι διαστάσεις των πινάκων είναι:
+περιλαμβάνονται στο διάνυσμα της λύσης,
 
 \[
 A\in\mathbb{R}^{11\times11},
@@ -6222,12 +6169,6 @@ A\in\mathbb{R}^{11\times11},
 \mathbf{u}^j\in\mathbb{R}^{11\times1}.
 \]
 
-\vspace{1em}
-\noindent
-Επειδή οι οριακές συνθήκες μεταβάλλονται
-με τον χρόνο, το διάνυσμα $\mathbf{b}^j$
-υπολογίζεται σε κάθε χρονικό βήμα,
-ενώ ο πίνακας $A$ παραμένει σταθερός.
 
 \newpage
 
@@ -6347,46 +6288,13 @@ A\in\mathbb{R}^{11\times11},
 
 \end{minipage}
 
-\vspace{2em}
-\noindent
-\textbf{Αριθμητική λύση για $t=0.2$}
 
-\[
-\mathbf{u}^{25}\approx
-\begin{pmatrix}
-19.0725\\
-20.0525\\
-20.8465\\
-21.4650\\
-21.9152\\
-22.2028\\
-22.3327\\
-22.3111\\
-22.1473\\
-21.8552\\
-21.4551
-\end{pmatrix}
-\]
 
-\[
-j_{\mathrm{Python}}
-=\frac{0.2}{0.008}=25,
-\qquad
-j_{\mathrm{MATLAB}}
-=\frac{0.2}{0.008}+1=26.
-\]
 
 \end{examplebox}
 
 \newpage
 
-\noindent
-Ως επιπλέον εφαρμογή της τεχνικής
-των εικονικών σημείων, εξετάζουμε
-ένα παράδειγμα με οριακές συνθήκες Robin.
-Οι συνθήκες αυτές συνδέουν τη χωρική
-παράγωγο με την τιμή της λύσης στα άκρα
-και δεν αποτελούν συνθήκες Neumann.
 
 \begin{examplebox}
 
@@ -6451,21 +6359,18 @@ u_{N_x}^j&=u_{N_x-2}^j+2hu_{N_x-1}^j.
 
 \[
 u_0^{j+1}
-=(1-2r-2rh)u_0^j+2ru_1^j
+=\underbrace{\textcolor{blue}{(1-2r-2rh)}}_{A_{0,0}}u_0^j
++\underbrace{\textcolor{blue}{2r}}_{A_{0,1}}u_1^j
 \]
 
 \[
 u_{N_x-1}^{j+1}
-=2ru_{N_x-2}^j+
-(1-2r+2rh)u_{N_x-1}^j.
+=\underbrace{\textcolor{blue}{2r}}_{A_{N_x-1,N_x-2}}u_{N_x-2}^j
++\underbrace{\textcolor{blue}{(1-2r+2rh)}}_{A_{N_x-1,N_x-1}}u_{N_x-1}^j.
 \]
 
-\vspace{1em}
-\noindent
-Σε μορφή πινάκων:
-
 \[
-\mathbf{u}^{j+1}=A\mathbf{u}^j
+\mathbf{u}^{j+1}=\textcolor{blue}{A}\mathbf{u}^j
 \]
 
 \vspace{1em}
@@ -6475,28 +6380,14 @@ u_{N_x-1}^{j+1}
 \[
 A=
 \begin{pmatrix}
-1-2r-2rh & 2r & 0 & \cdots & 0\\
+\textcolor{blue}{1-2r-2rh} & \textcolor{blue}{2r} & 0 & \cdots & 0\\
 r & 1-2r & r & \ddots & \vdots\\
 0 & r & 1-2r & \ddots & 0\\
 \vdots & \ddots & \ddots & \ddots & r\\
-0 & \cdots & 0 & 2r & 1-2r+2rh
+0 & \cdots & 0 & \textcolor{blue}{2r} & \textcolor{blue}{1-2r+2rh}
 \end{pmatrix}
 \]
 
-\vspace{1em}
-\noindent
-Για $r=0.1$ και $h=0.1$, έχουμε:
-
-\[
-A=
-\begin{pmatrix}
-0.78 & 0.2 & 0 & \cdots & 0\\
-0.1 & 0.8 & 0.1 & \ddots & \vdots\\
-0 & 0.1 & 0.8 & \ddots & 0\\
-\vdots & \ddots & \ddots & \ddots & 0.1\\
-0 & \cdots & 0 & 0.2 & 0.82
-\end{pmatrix}
-\]
 
 \vspace{1em}
 \noindent
@@ -6505,13 +6396,7 @@ A=
 \[
 N_x=\frac{L}{h}+1=\frac{1}{0.1}+1=11.
 \]
-
 \vspace{1em}
-\noindent
-Σε αντίθεση με τις οριακές συνθήκες
-Dirichlet, τα δύο ακραία σημεία
-περιλαμβάνονται στο διάνυσμα της λύσης.
-
 Επομένως, οι διαστάσεις είναι:
 
 \[
@@ -6520,12 +6405,7 @@ A\in\mathbb{R}^{11\times11},
 \mathbf{u}^{j}\in\mathbb{R}^{11\times1}.
 \]
 
-\vspace{1em}
-\noindent
-Επειδή οι οριακές συνθήκες Robin είναι
-ομογενείς, οι αντίστοιχοι όροι
-ενσωματώνονται στον πίνακα $A$ και
-δεν απαιτείται διάνυσμα $\mathbf{b}$.
+
 
 \newpage
 
@@ -6715,8 +6595,9 @@ $u(0.35,0.1)$.
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
-\newpage
 
+
+\vspace{2em}
 \noindent
 \textbf{3.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
@@ -6755,7 +6636,7 @@ u(x,0)=30+20\cos(\pi x)
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
-\vspace{2em}
+\newpage
 \noindent
 \textbf{4.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
@@ -6796,8 +6677,8 @@ $u(0.5,0.1)$.
 \vspace{1em}
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
-\newpage
 
+\vspace{2em}
 \noindent
 \textbf{5.}
 Να επιλυθεί αριθμητικά η μονοδιάστατη
@@ -6877,7 +6758,6 @@ $u(0.5,0.1)$.
 \hfill \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_p.ipynb}{\textcolor{blue}{Python}} - \href{https://github.com/costpetrides/Numerical-Methods-GFD/blob/main/Petrides/Solutions/Diffusion/FTCS_1D_Matrix_m.ipynb}{\textcolor{red}{Matlab}}
 
 \end{document}
-
 
 
 
