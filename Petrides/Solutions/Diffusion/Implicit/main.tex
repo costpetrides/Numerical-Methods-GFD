@@ -1,0 +1,692 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[greek,english]{babel}
+\usepackage{alphabeta}
+\usepackage[margin=2cm]{geometry}
+\usepackage{amsmath}
+\usepackage{graphicx}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.18}
+
+\usepackage[most]{tcolorbox}
+
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+\usetikzlibrary{
+    shapes.geometric,
+    arrows.meta,
+    positioning
+}
+
+% Πλαίσιο κώδικα
+\newtcolorbox{codebox}{
+    colback=gray!5,
+    colframe=gray!35,
+    boxrule=0.4pt,
+    arc=0mm,
+    left=2mm,
+    right=2mm,
+    top=1mm,
+    bottom=1mm
+}
+
+
+
+
+% Πλαίσιο παραδειγμάτων και ασκήσεων
+\newtcolorbox{examplebox}{
+    colback=gray!2,
+    colframe=gray!45,
+    boxrule=0.5pt,
+    arc=3mm,
+    breakable
+}
+
+
+% Εμφάνιση κώδικα με υποστήριξη indentation
+\newcommand{\codeline}[2][0]{%
+    \noindent\hspace*{#1em}%
+    {\small\texttt{\detokenize{#2}}}\par
+}
+
+\begin{document}
+
+
+
+
+\begin{center}
+\large{\textbf{Αριθμητικές Μέθοδοι – Εφαρμογές στα Γεωφυσικά Ρευστά } \\
+\textbf{Σημειώσεις - Πετρίδης Κωνσταντίνος}}
+\end{center}
+
+\renewcommand{\contentsname}{Περιεχόμενα}
+\hrule 
+\tableofcontents
+\setcounter{page}{1}
+
+
+\newpage
+
+
+
+\section{Εξίσωση Διάχυσης -- Έμμεσες Μέθοδοι σε Μορφή Πινάκων}
+\noindent
+Θεωρούμε τη μονοδιάστατη εξίσωση διάχυσης
+\[
+u_t=D u_{xx},\qquad a\le x\le b,\quad 0\le t\le T,\quad D>0.
+\]
+Για απλότητα στα παραδείγματα θεωρούμε $D=1$.
+\[
+h=\frac{b-a}{N_x-1},\qquad k=\frac{T}{N_t-1},
+\qquad r=\frac{Dk}{h^2}.
+\]
+\[
+x_i=a+ih,\quad i=0,\ldots,N_x-1,\qquad
+t_j=jk,\quad j=0,\ldots,N_t-1.
+\]
+\[
+u_i^j\simeq u(x_i,t_j).
+\]
+Όπως στη μέθοδο FTCS σε μορφή πινάκων, ορίζουμε $L$ και $R$
+τον αριθμό των σημείων που εξαιρούνται από το αριστερό και το δεξί άκρο.
+\[
+i=L,\ldots,N_x-R-1,\qquad N=N_x-L-R.
+\]
+\[
+\mathbf u^j=(u_L^j,u_{L+1}^j,\ldots,u_{N_x-R-1}^j)^{\mathsf T}
+\in\mathbb R^N.
+\]
+\begin{center}
+\begin{tabular}{c|cc|c}
+Οριακές συνθήκες &$L$&$R$&$N$\\ \hline
+Dirichlet -- Dirichlet&1&1&$N_x-2$\\
+Dirichlet -- Neumann&1&0&$N_x-1$\\
+Neumann -- Dirichlet&0&1&$N_x-1$\\
+Neumann -- Neumann&0&0&$N_x$
+\end{tabular}
+\end{center}
+\noindent
+Στη MATLAB: \texttt{i = L+1:Nx-R}. Στην Python:
+\texttt{i = np.arange(L,nx-R)} ή \texttt{L:nx-R} με slicing.
+Ο τελευταίος δείκτης στην Python είναι $N_x-R-1$.
+
+\subsection{Μέθοδος BTCS 1D σε Μορφή Πινάκων}
+\noindent
+Η χρονική παράγωγος προσεγγίζεται με οπίσθια διαφορά στο $t_{j+1}$ και η χωρική παράγωγος με κεντρική διαφορά στην ίδια χρονική στάθμη.
+\[
+\frac{u_i^{j+1}-u_i^j}{k}=
+\frac{D}{h^2}(u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}).
+\]
+Πολλαπλασιάζοντας με $k$ και ομαδοποιώντας:
+\[
+\boxed{-ru_{i-1}^{j+1}+(1+2r)u_i^{j+1}-ru_{i+1}^{j+1}
+=u_i^j.}
+\]
+Επομένως σε κάθε χρονική στάθμη επιλύουμε το γραμμικό σύστημα
+\[
+\boxed{A\mathbf u^{j+1}=\mathbf u^j+\mathbf b^{j+1}.}
+\]
+Οι σταθεροί πίνακες κατασκευάζονται πριν από τον χρονικό βρόχο.
+Δεν υπολογίζουμε τον αντίστροφο πίνακα.
+
+\subsubsection{Ευστάθεια της Μεθόδου BTCS}
+Για ανάλυση von Neumann θέτουμε $u_i^j=G^j e^{\mathrm{i}i\theta}$.
+Χρησιμοποιώντας $e^{\mathrm{i}\theta}+e^{-\mathrm{i}\theta}
+=2\cos\theta$ προκύπτει
+\[
+G=\frac{1}{1+4r\sin^2(\theta/2)}.
+\]
+Για $r\ge0$ ισχύει $|G|\le1$. Η μέθοδος είναι άνευ όρων
+ευσταθής για το πρόβλημα διάχυσης, αλλά η ακρίβεια εξαρτάται
+από τα $h,k$. Το σφάλμα διακριτοποίησης είναι
+$O(k+h^2)$ στο εσωτερικό.
+
+
+\subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
+\[
+u_0^j=g_L(t_j),\qquad u_{N_x-1}^j=g_R(t_j).
+\]
+Για $L=R=1$ και $N=N_x-2$:
+\[
+A=\begin{pmatrix}
+1+2r&-r&0&\cdots&0\\
+-r&1+2r&-r&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&-r&1+2r&-r\\
+0&\cdots&0&-r&1+2r
+\end{pmatrix}_{N\times N}.
+\]
+
+Με $\mathbf e_1,\mathbf e_N$ τα μοναδιαία διανύσματα:
+\[
+\mathbf b^{j+1}=r[g_L(t_{j+1})\mathbf e_1+g_R(t_{j+1})\mathbf e_N].
+\]
+Για σταθερές οριακές τιμές το διάνυσμα $\mathbf b$ είναι σταθερό
+και ορίζεται πριν από τον χρονικό βρόχο.
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 1.}
+Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ για
+$T=0.1$, $h=0.1$, $k=0.001$, με
+\[
+u(x,0)=20+40x+30\sin(\pi x),
+\qquad u(0,t)=20,\quad u(1,t)=60.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+Έχουμε $N_x=11$, $N_t=101$, $r=0.1$, $L=R=1$, $N=9$.
+Ο πίνακας $A$ έχει κύρια διαγώνιο $1.2$
+και παραδιαγωνίους $-0.1$.
+
+\[
+\mathbf b=r(20,0,\ldots,0,60)^{\mathsf T}.
+\]
+\noindent\textbf{MATLAB}
+\begin{verbatim}
+clc; clear; close all;
+a=0; b=1; T=0.1; h=0.1; k=0.001;
+x=(a:h:b)'; t=0:k:T;
+Nx=numel(x); Nt=numel(t); r=k/h^2;
+u=nan(Nx,Nt);
+u(:,1)=20+40*x+30*sin(pi*x);
+u(1,:)=20; u(end,:)=60;
+L=1; R=1; N=Nx-L-R;
+i=L+1:Nx-R;
+e=ones(N,1);
+A=spdiags([-r*e,(1+2*r)*e,-r*e],[-1,0,1],N,N);
+
+b=zeros(N,1);
+b(1)=r*20; b(end)=b(end)+r*60;
+for j=1:Nt-1
+    u(i,j+1)=A\(u(i,j)+b);
+end
+\end{verbatim}
+\noindent\textbf{Python}
+\begin{verbatim}
+import numpy as np
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+a,b,T,h,k=0,1,0.1,0.1,0.001
+x=np.linspace(a,b,11)
+t=np.linspace(0,T,101)
+nx,nt=len(x),len(t)
+r=k/h**2
+u=np.full((nx,nt),np.nan)
+u[:,0]=20+40*x+30*np.sin(np.pi*x)
+u[0,:]=20; u[-1,:]=60
+L=R=1
+N=nx-L-R
+i=np.arange(L,nx-R)
+A=diags([-r,1+2*r,-r],[-1,0,1],
+        shape=(N,N),format="csc")
+
+b=np.zeros(N)
+b[0]=r*20; b[-1]+=r*60
+for j in range(nt-1):
+    u[i,j+1]=spsolve(A,u[i,j]+b)
+\end{verbatim}
+\end{examplebox}
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 2.}
+Ίδιο χωρικό και χρονικό πλέγμα, με αρχική συνθήκη
+$u(x,0)=20+40x$ και χρονικά μεταβαλλόμενες συνθήκες
+\[
+g_L(t)=20+10\sin(20\pi t),\qquad g_R(t)=60+100t.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+Οι πίνακες παραμένουν ίδιοι. Ορίζουμε τις τιμές των ορίων
+για όλες τις χρονικές στάθμες πριν από τον βρόχο.
+\[
+\mathbf b^{j+1}=r\begin{pmatrix}g_L(t_{j+1})\\0\\\vdots\\0\\g_R(t_{j+1})\end{pmatrix}.
+\]
+Στον προηγούμενο κώδικα MATLAB αντικαθιστούμε την αρχική
+και τις οριακές συνθήκες και τον βρόχο ως εξής:
+\begin{verbatim}
+u(:,1)=20+40*x;
+u(1,:)=20+10*sin(20*pi*t);
+u(end,:)=60+100*t;
+b=zeros(N,1);
+for j=1:Nt-1
+    b(1)=r*u(1,j+1);
+    b(end)=r*u(end,j+1);
+    u(i,j+1)=A\(u(i,j)+b);
+end
+\end{verbatim}
+\end{examplebox}
+
+\subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
+Θεωρούμε
+\[
+u_x(a,t)=g_L(t),\qquad u_x(b,t)=g_R(t).
+\]
+Οι κεντρικές διαφορές δίνουν, σε κάθε χρονική στάθμη $m$,
+\[
+\frac{u_1^m-u_{-1}^m}{2h}=g_L(t_m)
+\Rightarrow u_{-1}^m=u_1^m-2hg_L(t_m),
+\]
+\[
+\frac{u_{N_x}^m-u_{N_x-2}^m}{2h}=g_R(t_m)
+\Rightarrow u_{N_x}^m=u_{N_x-2}^m+2hg_R(t_m).
+\]
+Αντικαθιστώντας στη διακριτοποιημένη εξίσωση:
+\[
+(1+2r)u_0^{j+1}-2ru_1^{j+1}
+=u_0^j-2rhg_L(t_{j+1}),
+\]
+\[
+-2ru_{N_x-2}^{j+1}+(1+2r)u_{N_x-1}^{j+1}
+=u_{N_x-1}^j+2rhg_R(t_{j+1}).
+\]
+Για $L=R=0$ έχουμε $N=N_x$ και
+\[
+A=\begin{pmatrix}
+1+2r&-2r&0&\cdots&0\\
+-r&1+2r&-r&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&-r&1+2r&-r\\
+0&\cdots&0&-2r&1+2r
+\end{pmatrix}_{N\times N}.
+\]
+
+\[
+\mathbf b^{j+1}=2rh[-g_L(t_{j+1})\mathbf e_1+g_R(t_{j+1})\mathbf e_N].
+\]
+Για μικτές συνθήκες τροποποιούμε μόνο τη γραμμή του άκρου
+Neumann και χρησιμοποιούμε τη συνεισφορά Dirichlet στο άλλο άκρο.
+Για ομογενείς συνθήκες Neumann ισχύει $\mathbf b=\mathbf 0$.
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 3.}
+Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ με
+$T=0.1$, $h=0.1$, $k=0.001$,
+\[
+u(x,0)=20+30\cos(\pi x),\qquad u_x(0,t)=u_x(1,t)=0.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+$N_x=11$, $N_t=101$, $r=0.1$, $L=R=0$, $N=11$.
+Οι δύο ακραίες γραμμές τροποποιούνται σύμφωνα με τις
+συνθήκες Neumann. Το διάνυσμα $\mathbf b$ είναι μηδενικό.
+\begin{verbatim}
+% MATLAB
+a=0; b=1; T=0.1; h=0.1; k=0.001;
+x=(a:h:b)'; t=0:k:T;
+Nx=numel(x); Nt=numel(t); r=k/h^2;
+u=nan(Nx,Nt);
+u(:,1)=20+30*cos(pi*x);
+L=0; R=0; N=Nx-L-R;
+i=L+1:Nx-R;
+e=ones(N,1);
+A=spdiags([-r*e,(1+2*r)*e,-r*e],[-1,0,1],N,N);
+A(1,2)=-2*r; A(end,end-1)=-2*r;
+
+b=zeros(N,1);
+for j=1:Nt-1
+    u(i,j+1)=A\(u(i,j)+b);
+end
+\end{verbatim}
+\begin{verbatim}
+# Python
+import numpy as np
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+h,k,T=0.1,0.001,0.1
+x=np.linspace(0,1,11)
+t=np.linspace(0,T,101)
+nx,nt=len(x),len(t)
+r=k/h**2
+u=np.full((nx,nt),np.nan)
+u[:,0]=20+30*np.cos(np.pi*x)
+L=R=0
+N=nx-L-R
+i=np.arange(L,nx-R)
+A=diags([-r,1+2*r,-r],[-1,0,1],
+        shape=(N,N),format="lil")
+A[0,1]=-2*r; A[-1,-2]=-2*r
+A=A.tocsc()
+
+b=np.zeros(N)
+for j in range(nt-1):
+    u[i,j+1]=spsolve(A,u[i,j]+b)
+\end{verbatim}
+\end{examplebox}
+
+\subsubsection{Ασκήσεις}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 1.}
+Στο $[0,1]$, με $T=0.1$, $h=0.1$, $k=0.005$,
+να επιλυθεί η εξίσωση διάχυσης με
+$u(x,0)=20+40x+10\sin(\pi x)$,
+$u(0,t)=20$, $u(1,t)=60$.
+Να προσδιοριστούν οι πίνακες και το διάνυσμα οριακών συνθηκών.
+\end{examplebox}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 2.}
+Για το ίδιο πλέγμα, $u(x,0)=20+10x^2$,
+$u(0,t)=20$, $u_x(1,t)=20$.
+Να προσδιοριστούν $L,R,N$ και να επιλυθεί το σύστημα.
+\end{examplebox}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 3.}
+Για το ίδιο πλέγμα, $u(x,0)=20+10x$,
+$u_x(0,t)=10$, $u_x(1,t)=10+20t$.
+Να κατασκευαστεί το χρονικά μεταβαλλόμενο διάνυσμα οριακών συνθηκών.
+\end{examplebox}
+
+
+\subsection{Μέθοδος Crank--Nicolson 1D σε Μορφή Πινάκων}
+\noindent
+Η χωρική παράγωγος προσεγγίζεται από τον μέσο όρο των κεντρικών διαφορών στις χρονικές στάθμες $j$ και $j+1$.
+\[
+\frac{u_i^{j+1}-u_i^j}{k}=
+\frac{D}{2h^2}(u_{i-1}^{j+1}-2u_i^{j+1}+u_{i+1}^{j+1}
++u_{i-1}^{j}-2u_i^j+u_{i+1}^j).
+\]
+Πολλαπλασιάζοντας με $k$ και ομαδοποιώντας:
+\[
+\boxed{-r/2u_{i-1}^{j+1}+(1+r)u_i^{j+1}-r/2u_{i+1}^{j+1}
+=\frac r2 u_{i-1}^j+(1-r)u_i^j+\frac r2 u_{i+1}^j.}
+\]
+Επομένως σε κάθε χρονική στάθμη επιλύουμε το γραμμικό σύστημα
+\[
+\boxed{A\mathbf u^{j+1}=B\mathbf u^j+\mathbf b^j.}
+\]
+Οι σταθεροί πίνακες κατασκευάζονται πριν από τον χρονικό βρόχο.
+Δεν υπολογίζουμε τον αντίστροφο πίνακα.
+
+\subsubsection{Ευστάθεια της Μεθόδου Crank--Nicolson}
+Για ανάλυση von Neumann θέτουμε $u_i^j=G^j e^{\mathrm{i}i\theta}$.
+Χρησιμοποιώντας $e^{\mathrm{i}\theta}+e^{-\mathrm{i}\theta}
+=2\cos\theta$ προκύπτει
+\[
+G=\frac{1-2r\sin^2(\theta/2)}{1+2r\sin^2(\theta/2)}.
+\]
+Για $r\ge0$ ισχύει $|G|\le1$. Η μέθοδος είναι άνευ όρων
+ευσταθής για το πρόβλημα διάχυσης, αλλά η ακρίβεια εξαρτάται
+από τα $h,k$. Το σφάλμα διακριτοποίησης είναι
+$O(k^2+h^2)$ στο εσωτερικό.
+Για μεγάλα $r$ ο συντελεστής ενίσχυσης μπορεί να είναι αρνητικός και να εμφανιστούν αριθμητικές ταλαντώσεις.
+
+\subsubsection{Οριακές Συνθήκες Dirichlet 1D σε Μορφή Πινάκων}
+\[
+u_0^j=g_L(t_j),\qquad u_{N_x-1}^j=g_R(t_j).
+\]
+Για $L=R=1$ και $N=N_x-2$:
+\[
+A=\begin{pmatrix}
+1+r&-r/2&0&\cdots&0\\
+-r/2&1+r&-r/2&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&-r/2&1+r&-r/2\\
+0&\cdots&0&-r/2&1+r
+\end{pmatrix}_{N\times N}.
+\]
+\[
+B=\begin{pmatrix}
+1-r&r/2&0&\cdots&0\\
+r/2&1-r&r/2&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&r/2&1-r&r/2\\
+0&\cdots&0&r/2&1-r
+\end{pmatrix}_{N\times N}.
+\]
+Με $\mathbf e_1,\mathbf e_N$ τα μοναδιαία διανύσματα:
+\[
+\mathbf b^j=\frac r2\big[(g_L(t_j)+g_L(t_{j+1}))\mathbf e_1+
+(g_R(t_j)+g_R(t_{j+1}))\mathbf e_N\big].
+\]
+Για σταθερές οριακές τιμές το διάνυσμα $\mathbf b$ είναι σταθερό
+και ορίζεται πριν από τον χρονικό βρόχο.
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 4.}
+Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ για
+$T=0.1$, $h=0.1$, $k=0.001$, με
+\[
+u(x,0)=20+40x+30\sin(\pi x),
+\qquad u(0,t)=20,\quad u(1,t)=60.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+Έχουμε $N_x=11$, $N_t=101$, $r=0.1$, $L=R=1$, $N=9$.
+Ο πίνακας $A$ έχει κύρια διαγώνιο $1.1$
+και παραδιαγωνίους $-0.05$.
+Ο πίνακας $B$ έχει κύρια διαγώνιο $0.9$ και παραδιαγωνίους $0.05$.
+\[
+\mathbf b=r(20,0,\ldots,0,60)^{\mathsf T}.
+\]
+\noindent\textbf{MATLAB}
+\begin{verbatim}
+clc; clear; close all;
+a=0; b=1; T=0.1; h=0.1; k=0.001;
+x=(a:h:b)'; t=0:k:T;
+Nx=numel(x); Nt=numel(t); r=k/h^2;
+u=nan(Nx,Nt);
+u(:,1)=20+40*x+30*sin(pi*x);
+u(1,:)=20; u(end,:)=60;
+L=1; R=1; N=Nx-L-R;
+i=L+1:Nx-R;
+e=ones(N,1);
+A=spdiags([-r/2*e,(1+r)*e,-r/2*e],[-1,0,1],N,N);
+B=spdiags([r/2*e,(1-r)*e,r/2*e],[-1,0,1],N,N);
+b=zeros(N,1);
+b(1)=r*20; b(end)=b(end)+r*60;
+for j=1:Nt-1
+    u(i,j+1)=A\(B*u(i,j)+b);
+end
+\end{verbatim}
+\noindent\textbf{Python}
+\begin{verbatim}
+import numpy as np
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+a,b,T,h,k=0,1,0.1,0.1,0.001
+x=np.linspace(a,b,11)
+t=np.linspace(0,T,101)
+nx,nt=len(x),len(t)
+r=k/h**2
+u=np.full((nx,nt),np.nan)
+u[:,0]=20+40*x+30*np.sin(np.pi*x)
+u[0,:]=20; u[-1,:]=60
+L=R=1
+N=nx-L-R
+i=np.arange(L,nx-R)
+A=diags([-r/2,1+r,-r/2],[-1,0,1],
+        shape=(N,N),format="csc")
+B=diags([r/2,1-r,r/2],[-1,0,1],
+        shape=(N,N),format="csc")
+b=np.zeros(N)
+b[0]=r*20; b[-1]+=r*60
+for j in range(nt-1):
+    u[i,j+1]=spsolve(A,B@u[i,j]+b)
+\end{verbatim}
+\end{examplebox}
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 5.}
+Ίδιο χωρικό και χρονικό πλέγμα, με αρχική συνθήκη
+$u(x,0)=20+40x$ και χρονικά μεταβαλλόμενες συνθήκες
+\[
+g_L(t)=20+10\sin(20\pi t),\qquad g_R(t)=60+100t.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+Οι πίνακες παραμένουν ίδιοι. Ορίζουμε τις τιμές των ορίων
+για όλες τις χρονικές στάθμες πριν από τον βρόχο.
+\[
+\mathbf b^j=\frac r2\begin{pmatrix}g_L(t_j)+g_L(t_{j+1})\\0\\\vdots\\0\\g_R(t_j)+g_R(t_{j+1})\end{pmatrix}.
+\]
+Στον προηγούμενο κώδικα MATLAB αντικαθιστούμε την αρχική
+και τις οριακές συνθήκες και τον βρόχο ως εξής:
+\begin{verbatim}
+u(:,1)=20+40*x;
+u(1,:)=20+10*sin(20*pi*t);
+u(end,:)=60+100*t;
+b=zeros(N,1);
+for j=1:Nt-1
+    b(1)=r/2*(u(1,j)+u(1,j+1));
+    b(end)=r/2*(u(end,j)+u(end,j+1));
+    u(i,j+1)=A\(B*u(i,j)+b);
+end
+\end{verbatim}
+\end{examplebox}
+
+\subsubsection{Οριακές Συνθήκες Neumann 1D σε Μορφή Πινάκων}
+Θεωρούμε
+\[
+u_x(a,t)=g_L(t),\qquad u_x(b,t)=g_R(t).
+\]
+Οι κεντρικές διαφορές δίνουν, σε κάθε χρονική στάθμη $m$,
+\[
+\frac{u_1^m-u_{-1}^m}{2h}=g_L(t_m)
+\Rightarrow u_{-1}^m=u_1^m-2hg_L(t_m),
+\]
+\[
+\frac{u_{N_x}^m-u_{N_x-2}^m}{2h}=g_R(t_m)
+\Rightarrow u_{N_x}^m=u_{N_x-2}^m+2hg_R(t_m).
+\]
+Αντικαθιστώντας στη διακριτοποιημένη εξίσωση:
+\[
+(1+r)u_0^{j+1}-ru_1^{j+1}
+=(1-r)u_0^j+ru_1^j-rh[g_L(t_j)+g_L(t_{j+1})],
+\]
+\[
+-ru_{N_x-2}^{j+1}+(1+r)u_{N_x-1}^{j+1}
+=ru_{N_x-2}^j+(1-r)u_{N_x-1}^j
++rh[g_R(t_j)+g_R(t_{j+1})].
+\]
+Για $L=R=0$ έχουμε $N=N_x$ και
+\[
+A=\begin{pmatrix}
+1+r&-r&0&\cdots&0\\
+-r/2&1+r&-r/2&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&-r/2&1+r&-r/2\\
+0&\cdots&0&-r&1+r
+\end{pmatrix}_{N\times N}.
+\]
+\[
+B=\begin{pmatrix}
+1-r&r&0&\cdots&0\\
+r/2&1-r&r/2&\ddots&\vdots\\
+0&\ddots&\ddots&\ddots&0\\
+\vdots&\ddots&r/2&1-r&r/2\\
+0&\cdots&0&r&1-r
+\end{pmatrix}_{N\times N}.
+\]
+\[
+\mathbf b^j=rh[-(g_L(t_j)+g_L(t_{j+1}))\mathbf e_1+
+(g_R(t_j)+g_R(t_{j+1}))\mathbf e_N].
+\]
+Για μικτές συνθήκες τροποποιούμε μόνο τη γραμμή του άκρου
+Neumann και χρησιμοποιούμε τη συνεισφορά Dirichlet στο άλλο άκρο.
+Για ομογενείς συνθήκες Neumann ισχύει $\mathbf b=\mathbf 0$.
+
+\begin{examplebox}
+\noindent
+\textbf{Παράδειγμα 6.}
+Να επιλυθεί η εξίσωση διάχυσης στο $[0,1]$ με
+$T=0.1$, $h=0.1$, $k=0.001$,
+\[
+u(x,0)=20+30\cos(\pi x),\qquad u_x(0,t)=u_x(1,t)=0.
+\]
+\noindent
+\textcolor{blue}{\textbf{\small Λύση:}}
+$N_x=11$, $N_t=101$, $r=0.1$, $L=R=0$, $N=11$.
+Οι δύο ακραίες γραμμές τροποποιούνται σύμφωνα με τις
+συνθήκες Neumann. Το διάνυσμα $\mathbf b$ είναι μηδενικό.
+\begin{verbatim}
+% MATLAB
+a=0; b=1; T=0.1; h=0.1; k=0.001;
+x=(a:h:b)'; t=0:k:T;
+Nx=numel(x); Nt=numel(t); r=k/h^2;
+u=nan(Nx,Nt);
+u(:,1)=20+30*cos(pi*x);
+L=0; R=0; N=Nx-L-R;
+i=L+1:Nx-R;
+e=ones(N,1);
+A=spdiags([-r/2*e,(1+r)*e,-r/2*e],[-1,0,1],N,N);
+A(1,2)=-r; A(end,end-1)=-r;
+B=spdiags([r/2*e,(1-r)*e,r/2*e],[-1,0,1],N,N);
+B(1,2)=r; B(end,end-1)=r;
+b=zeros(N,1);
+for j=1:Nt-1
+    u(i,j+1)=A\(B*u(i,j)+b);
+end
+\end{verbatim}
+\begin{verbatim}
+# Python
+import numpy as np
+from scipy.sparse import diags
+from scipy.sparse.linalg import spsolve
+h,k,T=0.1,0.001,0.1
+x=np.linspace(0,1,11)
+t=np.linspace(0,T,101)
+nx,nt=len(x),len(t)
+r=k/h**2
+u=np.full((nx,nt),np.nan)
+u[:,0]=20+30*np.cos(np.pi*x)
+L=R=0
+N=nx-L-R
+i=np.arange(L,nx-R)
+A=diags([-r/2,1+r,-r/2],[-1,0,1],
+        shape=(N,N),format="lil")
+A[0,1]=-r; A[-1,-2]=-r
+A=A.tocsc()
+B=diags([r/2,1-r,r/2],[-1,0,1],
+        shape=(N,N),format="lil")
+B[0,1]=r; B[-1,-2]=r
+B=B.tocsc()
+b=np.zeros(N)
+for j in range(nt-1):
+    u[i,j+1]=spsolve(A,B@u[i,j]+b)
+\end{verbatim}
+\end{examplebox}
+
+\subsubsection{Ασκήσεις}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 4.}
+Στο $[0,1]$, με $T=0.1$, $h=0.1$, $k=0.005$,
+να επιλυθεί η εξίσωση διάχυσης με
+$u(x,0)=20+40x+10\sin(\pi x)$,
+$u(0,t)=20$, $u(1,t)=60$.
+Να προσδιοριστούν οι πίνακες και το διάνυσμα οριακών συνθηκών.
+\end{examplebox}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 5.}
+Για το ίδιο πλέγμα, $u(x,0)=20+10x^2$,
+$u(0,t)=20$, $u_x(1,t)=20$.
+Να προσδιοριστούν $L,R,N$ και να επιλυθεί το σύστημα.
+\end{examplebox}
+\begin{examplebox}
+\noindent
+\textbf{Άσκηση 6.}
+Για το ίδιο πλέγμα, $u(x,0)=20+10x$,
+$u_x(0,t)=10$, $u_x(1,t)=10+20t$.
+Να κατασκευαστεί το χρονικά μεταβαλλόμενο διάνυσμα οριακών συνθηκών.
+\end{examplebox}
+
+\subsection{Σύγκριση των Αριθμητικών Μεθόδων}
+\begin{center}
+\begin{tabular}{l|ccc}
+ & FTCS & BTCS & Crank--Nicolson\\ \hline
+Χρονική ακρίβεια & $O(k)$ & $O(k)$ & $O(k^2)$\\
+Χωρική ακρίβεια (εσωτερικό) & $O(h^2)$ & $O(h^2)$ & $O(h^2)$\\
+Ευστάθεια 1D & $r\le1/2$ & Άνευ όρων & Άνευ όρων\\
+Επίλυση συστήματος & Όχι & Ναι & Ναι
+\end{tabular}
+\end{center}
+\end{document}
