@@ -262,12 +262,23 @@ j=0,\ldots,N_t-2.
 \noindent
 Στις οριακές συνθήκες Dirichlet οι τιμές
 της λύσης στα δύο άκρα του χωρικού
-πλέγματος είναι γνωστές:
+πλέγματος είναι γνωστές. Για τη διερεύνηση
+της μεθόδου θεωρούμε τις ίδιες οριακές
+συνθήκες με το Παράδειγμα 1:
 
 \[
-u_0^j=g_L(t_j),
+u(0,t)=20,
 \qquad
-u_{N_x-1}^j=g_R(t_j).
+u(L,t)=60.
+\]
+
+\noindent
+Επομένως, σε κάθε χρονική στάθμη $j$ ισχύει:
+
+\[
+u_0^j=20,
+\qquad
+u_{N_x-1}^j=60.
 \]
 
 \noindent
@@ -282,7 +293,7 @@ u_{N_x-1}^j=g_R(t_j).
 
 \medskip
 \noindent
-Έστω χωροχρονικό πλέγμα με $N_x=5$
+Για απλότητα, έστω χωροχρονικό πλέγμα με $N_x=5$
 χωρικά σημεία και $N_t=6$ χρονικές στάθμες:
 
 \[
@@ -320,14 +331,14 @@ j=0,1,2,3,4,5.
     \fill[red] (0,0) circle (3pt);
     \fill[red] (8,0) circle (3pt);
 
-    \node[above,red] at (0,0.15) {$u_0^{j+1}$};
+    \node[above,red] at (0,0.15) {$u_0^{j+1}=20$};
     \node[above,green!50!black] at (2,0.15)
     {$u_1^{j+1}$};
     \node[above,green!50!black] at (4,0.15)
     {$u_2^{j+1}$};
     \node[above,green!50!black] at (6,0.15)
     {$u_3^{j+1}$};
-    \node[above,red] at (8,0.15) {$u_4^{j+1}$};
+    \node[above,red] at (8,0.15) {$u_4^{j+1}=60$};
 
 \end{tikzpicture}
 \end{center}
@@ -347,7 +358,7 @@ j=0,1,2,3,4,5.
 \[
 \begin{aligned}
 i=1:\quad&
-\textcolor{red}{-ru_0^{j+1}}
+\textcolor{red}{-20r}
 +(1+2r)u_1^{j+1}
 -ru_2^{j+1}
 =u_1^j,\\[6pt]
@@ -359,7 +370,7 @@ i=2:\quad&
 i=3:\quad&
 -ru_2^{j+1}
 +(1+2r)u_3^{j+1}
-\textcolor{red}{-ru_4^{j+1}}
+\textcolor{red}{-60r}
 =u_3^j.
 \end{aligned}
 \]
@@ -391,11 +402,11 @@ i=3:\quad&
 \[
 \begin{array}{c|ccccc}
 &
-\textcolor{red}{u_0^{j+1}}
+\textcolor{red}{u_0^{j+1}=20}
 &u_1^{j+1}
 &u_2^{j+1}
 &u_3^{j+1}
-&\textcolor{red}{u_4^{j+1}}
+&\textcolor{red}{u_4^{j+1}=60}
 \\ \hline
 i=1
 &\textcolor{red}{-r}
@@ -449,11 +460,11 @@ $\widetilde{A}$ έχει:
 }_{\widetilde{A}_{3\times5}}
 \underbrace{
 \begin{pmatrix}
-\textcolor{red}{u_0^{j+1}}\\
+\textcolor{red}{20}\\
 u_1^{j+1}\\
 u_2^{j+1}\\
 u_3^{j+1}\\
-\textcolor{red}{u_4^{j+1}}
+\textcolor{red}{60}
 \end{pmatrix}
 }_{\mathbf{u}_{\mathrm{full}}^{j+1}}
 =
@@ -527,14 +538,14 @@ A=
 \begin{aligned}
 (1+2r)u_1^{j+1}-ru_2^{j+1}
 &=
-u_1^j+\textcolor{red}{ru_0^{j+1}},\\[6pt]
+u_1^j+\textcolor{red}{20r},\\[6pt]
 -ru_1^{j+1}+(1+2r)u_2^{j+1}
 -ru_3^{j+1}
 &=
 u_2^j,\\[6pt]
 -ru_2^{j+1}+(1+2r)u_3^{j+1}
 &=
-u_3^j+\textcolor{red}{ru_4^{j+1}}.
+u_3^j+\textcolor{red}{60r}.
 \end{aligned}
 \]
 
@@ -544,12 +555,12 @@ u_3^j+\textcolor{red}{ru_4^{j+1}}.
 συνθηκών:
 
 \[
-\mathbf{b}^{j+1}
-=
+\mathbf{b}
+=r
 \begin{pmatrix}
-\textcolor{red}{ru_0^{j+1}}\\
+\textcolor{red}{20}\\
 0\\
-\textcolor{red}{ru_4^{j+1}}
+\textcolor{red}{60}
 \end{pmatrix}_{3\times1}
 \]
 
@@ -574,7 +585,7 @@ A\mathbf{u}_{\mathrm{int}}^{j+1}
 =
 \mathbf{u}_{\mathrm{int}}^j
 +
-\mathbf{b}^{j+1}
+\mathbf{b}
 }
 \label{eq:btcs_matrix}
 \end{equation}
@@ -608,9 +619,9 @@ A\mathbf{u}_{\mathrm{int}}^{j+1}
 +
 \underbrace{
 \begin{pmatrix}
-\textcolor{red}{ru_0^{j+1}}\\
+\textcolor{red}{20r}\\
 0\\
-\textcolor{red}{ru_4^{j+1}}
+\textcolor{red}{60r}
 \end{pmatrix}
 }_{N\times 1}.
 \]
@@ -624,6 +635,12 @@ A\mathbf{u}_{\mathrm{int}}^{j+1}
 \[
 N=N_x-2.
 \]
+
+\noindent
+Επειδή οι οριακές τιμές είναι σταθερές
+στον χρόνο, ο πίνακας $A$ και το διάνυσμα
+$\mathbf{b}$ κατασκευάζονται μία φορά,
+πριν από τη χρονική επανάληψη.
 
 \newpage
 
@@ -679,7 +696,7 @@ A\mathbf{u}_{\mathrm{int}}^{j+1}
 =
 \mathbf{u}_{\mathrm{int}}^j
 +
-\mathbf{b}^{j+1}
+\mathbf{b}
 \]
 
 \vspace{1em}
