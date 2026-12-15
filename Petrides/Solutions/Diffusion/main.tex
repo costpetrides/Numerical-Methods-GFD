@@ -5640,6 +5640,16 @@ A\in\mathbb{R}^{9\times9},
 \in\mathbb{R}^{9\times1}.
 \]
 
+\vspace{1em}
+\noindent
+Επειδή οι οριακές συνθήκες μεταβάλλονται
+στον χρόνο, αρχικοποιούμε το διάνυσμα
+$\mathbf{b}$ πριν από τη χρονική επανάληψη
+και ενημερώνουμε το πρώτο και το τελευταίο
+στοιχείο του σε κάθε χρονική στάθμη $j$,
+πριν από τον υπολογισμό της λύσης
+στη χρονική στάθμη $j+1$.
+
 
 
 \newpage
@@ -5678,14 +5688,14 @@ A\in\mathbb{R}^{9\times9},
 \codeline[1]{[-1,0,1],shape=(N,N),}
 \codeline[1]{format='csr')}
 \codeline{}
-\codeline{b = np.zeros((N,Nt))}
-\codeline{b[0,:] = r*u[0,:]}
-\codeline{b[-1,:] = r*u[-1,:]}
+\codeline{b = np.zeros(N)}
 \codeline{}
 \codeline{i = np.arange(1,Nx-1)}
 \codeline{}
 \codeline{for j in range(Nt-1):}
-\codeline[1]{u[i,j+1] = A@u[i,j]+b[:,j]}
+\codeline[1]{b[0] = r*u[0,j]}
+\codeline[1]{b[-1] = r*u[-1,j]}
+\codeline[1]{u[i,j+1] = A@u[i,j]+b}
 
 \end{minipage}
 \hfill
@@ -5721,14 +5731,14 @@ A\in\mathbb{R}^{9\times9},
 \codeline[1]{[r*e,(1-2*r)*e,r*e], ...}
 \codeline[1]{[-1,0,1],N,N);}
 \codeline{}
-\codeline{b = zeros(N,Nt);}
-\codeline{b(1,:) = r*u(1,:);}
-\codeline{b(end,:) = r*u(end,:);}
+\codeline{b = zeros(N,1);}
 \codeline{}
 \codeline{i = 2:Nx-1;}
 \codeline{}
 \codeline{for j = 1:Nt-1}
-\codeline[1]{u(i,j+1) = A*u(i,j)+b(:,j);}
+\codeline[1]{b(1) = r*u(1,j);}
+\codeline[1]{b(end) = r*u(end,j);}
+\codeline[1]{u(i,j+1) = A*u(i,j)+b;}
 \codeline{end}
 
 \end{minipage}
@@ -6350,6 +6360,23 @@ A\in\mathbb{R}^{11\times11},
 \newpage
 
 \subsubsection{Ασκήσεις}
+
+\noindent
+Όπου απαιτείται το διάνυσμα $\mathbf{b}$,
+να αρχικοποιείται ως διάνυσμα στήλης
+πριν από τη χρονική επανάληψη.
+Για σταθερές οριακές συνθήκες να υπολογίζεται
+μία φορά, ενώ για χρονικά μεταβαλλόμενες
+οριακές συνθήκες να ενημερώνεται σε κάθε
+χρονική επανάληψη.
+Οι διαστάσεις του καθορίζονται από τον αριθμό
+των άγνωστων χωρικών τιμών: $N_x-2$ για
+Dirichlet στα δύο άκρα, $N_x$ για Neumann
+στα δύο άκρα με Centered Difference και
+$N_x-1$ για τις μεικτές συνθήκες της άσκησης 5.
+Όταν $\mathbf{b}=\mathbf{0}$, μπορεί να παραλείπεται.
+
+\vspace{1em}
 
 \noindent
 \textbf{1.}
